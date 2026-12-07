@@ -1,0 +1,36 @@
+// CRAX Example 08: Memory Regions and Permissions
+// Motto: Control, Lightness, Security
+
+show("=== CRAX 08 MEMORY REGIONS ===");
+
+// 1. Read-Write Memory Region
+memory secureData {
+    permission read, write;
+    alignment 64;
+}
+
+show("Declared memory region 'secureData' with permissions: read, write (alignment: 64)");
+
+// 2. Read-Only Executable Code Region
+memory codeSection {
+    permission read, execute;
+    alignment 16;
+}
+
+show("Declared memory region 'codeSection' with permissions: read, execute");
+
+// 3. Isolated Protected Region with noaction (blocks access)
+memory isolatedVault {
+    permission noaction;
+}
+
+show("Declared memory region 'isolatedVault' with permission: noaction");
+
+// 4. Secure Region with Erase Capability
+memory ephemeralKeyRegion {
+    permission read, write, erase;
+    alignment 32;
+}
+
+show("Declared memory region 'ephemeralKeyRegion' with permission: read, write, erase");
+show("Memory Region architecture validation complete!");

@@ -1,0 +1,25 @@
+// CRAX Standard Library: crax-https
+// Module: standard_library/crax-https/crax-https.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-http/crax-http.crx";
+#add "standard_library/crax-tls/crax-tls.crx";
+#add "standard_library/crax-cert/crax-cert.crx";
+
+group HttpsClient {
+    str target_host;
+    int target_port;
+    bool require_tls;
+};
+
+function https_client_get(str host, int port, str path) -> str {
+    return crax_pal_https_get(host, port, path);
+}
+
+function https_client_post(str host, int port, str path, str body, str content_type) -> str {
+    return crax_pal_https_post(host, port, path, body, content_type);
+}
+
+function https_client_request(str method, str host, int port, str path, str headers, str body) -> str {
+    return crax_pal_https_request(method, host, port, path, headers, body, 6000);
+}

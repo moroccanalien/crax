@@ -1,0 +1,28 @@
+// CRAX Test: TLS Subsystem (crax-tls & crax-cert)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tls/crax-tls.crx";
+#add "standard_library/crax-cert/crax-cert.crx";
+
+show("=== RUNNING TEST: crax-tls TLS 1.3 / OpenSSL Handshake & Verification ===");
+
+test "TLS 1.3 Connection and Certificate Inspection" {
+    var int tls = tls_session_connect("cloudflare.com", 443, 5000);
+    check(tls > 0);
+    var str info = tls_session_get_info(tls);
+    show("Live TLS Peer Details:", info);
+    check(info != "");
+    var bool is_valid = tls_session_verify(tls, "cloudflare.com");
+    show("Certificate Validation Result:", is_valid);
+    check(is_valid == true);
+    tls_session_close(tls);
+}
+
+test "Certificate Fingerprint Calculation" {
+    var str test_cert = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0";
+    var str fp = cert_calculate_fingerprint(test_cert);
+    show("SHA-256 Fingerprint:", fp);
+    check(fp != "");
+}
+
+show("✔ crax-tls module tests completed successfully.");

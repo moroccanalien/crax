@@ -1,0 +1,37 @@
+// CRAX Standard Library: crax-crypto
+// Module: standard_library/crax-crypto/crax-crypto.crx
+// Motto: Control, Lightness, Security
+
+group CryptoHasher {
+    function sha256(str input) -> str {
+        return crypto_sha256(input);
+    }
+
+    function sha3_256(str input) -> str {
+        return crypto_sha3_256(input);
+    }
+
+    function sha3_512(str input) -> str {
+        return crypto_sha3_512(input);
+    }
+
+    function hmac_sha256(str key, str message) -> str {
+        return crypto_hmac_sha256(key, message);
+    }
+
+    function constant_time_eq(str a, str b) -> bool {
+        return crypto_constant_time_equals(a, b);
+    }
+
+    function constant_time_compare(str a, str b) -> bool {
+        return crypto_constant_time_equals(a, b);
+    }
+
+    function random_token(int len) -> str {
+        return crypto_secure_random_hex(len);
+    }
+
+    function random_integer(int min, int max) -> int {
+        return crypto_secure_random_range(min, max);
+    }
+}

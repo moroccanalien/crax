@@ -1,0 +1,25 @@
+// CRAX Test: Proxy Subsystem (crax-proxy)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-proxy/crax-proxy.crx";
+
+show("=== RUNNING TEST: crax-proxy Tunneling & SOCKS5 Abstractions ===");
+
+test "Proxy Type Constants" {
+    check(ProxyType.PROXY_HTTP == 1);
+    check(ProxyType.PROXY_SOCKS4 == 2);
+    check(ProxyType.PROXY_SOCKS5 == 3);
+}
+
+test "Proxy Tunnel Structure Initialization" {
+    ProxyTunnel tunnel;
+    tunnel.proxy_host = "127.0.0.1";
+    tunnel.proxy_port = 1080;
+    tunnel.target_host = "example.com";
+    tunnel.target_port = 80;
+    tunnel.proxy_type = ProxyType.PROXY_SOCKS5;
+    check(tunnel.proxy_port == 1080);
+    check(tunnel.proxy_type == 3);
+}
+
+show("✔ crax-proxy module tests completed successfully.");

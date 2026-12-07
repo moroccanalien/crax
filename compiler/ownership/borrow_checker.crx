@@ -1,0 +1,19 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/ownership/borrow_checker.crx
+// Motto: Control, Lightness, Security
+
+function borrowcheck_mutation(str var_name, int is_immut, int line) {
+    if (is_immut == 1) {
+        show("BorrowCheckerError: Cannot reassign immutable variable", var_name, "at line", line);
+        return 0;
+    }
+    return 1;
+}
+
+function borrowcheck_use_after_move(str var_name, int is_moved, int line) {
+    if (is_moved == 1) {
+        show("BorrowCheckerError: Use of moved value", var_name, "at line", line);
+        return 0;
+    }
+    return 1;
+}

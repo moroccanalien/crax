@@ -1,0 +1,22 @@
+// CRAX Test: WebSocket Subsystem (crax-websocket RFC 6455)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-websocket/crax-websocket.crx";
+
+show("=== RUNNING TEST: crax-websocket RFC 6455 Framing & Protocol ===");
+
+test "WebSocket Opcode Constants" {
+    check(WebSocketOpcode.WS_OP_TEXT == 1);
+    check(WebSocketOpcode.WS_OP_BINARY == 2);
+    check(WebSocketOpcode.WS_OP_CLOSE == 8);
+    check(WebSocketOpcode.WS_OP_PING == 9);
+    check(WebSocketOpcode.WS_OP_PONG == 10);
+}
+
+test "WebSocket Connection and Close" {
+    var int ws_sock = socket_open(2, 1, 0);
+    check(ws_sock >= 0);
+    websocket_close(ws_sock, 1000);
+}
+
+show("✔ crax-websocket module tests completed successfully.");

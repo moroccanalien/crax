@@ -1,0 +1,36 @@
+// CRAX Test: Network Security Subsystem
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-auth/crax-auth.crx";
+#add "standard_library/crax-tls/crax-tls.crx";
+#add "standard_library/crax-net/crax-net.crx";
+
+show("=== RUNNING TEST: Network Security & Attack Defenses ===");
+
+test "Constant-Time Signature Verification (Timing Defense)" {
+    var str secret = "production_super_secret_auth_token_99";
+    var str payload = "{\"user_id\": 1001, \"action\": \"transfer_funds\"}";
+    var str sig = auth_generate_api_signature(secret, payload);
+    var bool valid = auth_verify_api_signature(secret, payload, sig);
+    check(valid == true);
+    var bool forged = auth_verify_api_signature(secret, payload, "tampered_signature_payload");
+    check(forged == false);
+}
+
+test "CSPRNG Cryptographic Entropy Verification" {
+    var str token1 = crypto_random_bytes(16);
+    var str token2 = crypto_random_bytes(16);
+    check(token1 != token2);
+    check(token1 != "");
+}
+
+test "Port Bounds and Safe Input Validation" {
+    check(net_port_is_valid(-1) == false);
+    check(net_port_is_valid(0) == false);
+    check(net_port_is_valid(80) == true);
+    check(net_port_is_valid(443) == true);
+    check(net_port_is_valid(65535) == true);
+    check(net_port_is_valid(65536) == false);
+}
+
+show("✔ Network Security tests completed successfully.");

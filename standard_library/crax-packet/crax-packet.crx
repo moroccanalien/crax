@@ -1,0 +1,55 @@
+// CRAX Standard Library: crax-packet
+// Module: standard_library/crax-packet/crax-packet.crx
+// Motto: Control, Lightness, Security
+
+stable EtherType {
+    ETHERTYPE_IPV4 = 2048,
+    ETHERTYPE_ARP = 2054,
+    ETHERTYPE_IPV6 = 34525
+};
+
+group EthernetFrame {
+    str src_mac;
+    str dst_mac;
+    int ether_type;
+};
+
+group IPv4Packet {
+    int version;
+    int ihl;
+    int total_length;
+    int ttl;
+    int protocol;
+    int checksum;
+    str src_ip;
+    str dst_ip;
+};
+
+group TcpSegment {
+    int src_port;
+    int dst_port;
+    int seq_num;
+    int ack_num;
+    int flags;
+    int window_size;
+    int checksum;
+};
+
+group UdpDatagram {
+    int src_port;
+    int dst_port;
+    int length;
+    int checksum;
+};
+
+function packet_validate_ipv4(str summary) -> str {
+    return crax_pal_packet_parse_ipv4(summary);
+}
+
+function packet_validate_tcp(str summary) -> str {
+    return crax_pal_packet_parse_tcp(summary);
+}
+
+function packet_validate_udp(str summary) -> str {
+    return crax_pal_packet_parse_udp(summary);
+}

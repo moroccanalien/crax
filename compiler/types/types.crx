@@ -1,0 +1,32 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/types/types.crx
+// Motto: Control, Lightness, Security
+
+stable PrimitiveType {
+    TYPE_INT = 1,
+    TYPE_FLOAT = 2,
+    TYPE_STR = 3,
+    TYPE_CHAR = 4,
+    TYPE_BOOL = 5,
+    TYPE_VOID = 6,
+    TYPE_POINTER = 7,
+    TYPE_ARRAY = 8,
+    TYPE_GROUP = 9,
+    TYPE_STABLE = 10
+}
+
+group TypeInfo {
+    var int prim_type;
+    var str type_name;
+    var int is_ptr;
+    var int ptr_depth;
+    var int is_atomic;
+    var int is_immut;
+}
+
+function is_numeric_type(int t) {
+    if (t == PrimitiveType.TYPE_INT ~ t == PrimitiveType.TYPE_FLOAT) {
+        return 1;
+    }
+    return 0;
+}

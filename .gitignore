@@ -1,0 +1,16 @@
+# CRAX Source Repository .gitignore
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.bin
+*.out
+*.log
+*.tmp
+*.deb
+.DS_Store
+build/
+bin/
+dist/

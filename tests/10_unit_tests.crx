@@ -1,0 +1,35 @@
+// CRAX Example 10: Built-in Unit Testing Suite
+// Run with: crax test examples/10_unit_tests.crx
+
+function add(int a, int b) {
+    return a + b;
+}
+
+function multiply(int a, int b) {
+    return a * b;
+}
+
+test "integer arithmetic" {
+    var int res = add(15, 25);
+    checke(res == 40);
+    checke(multiply(6, 7) == 42);
+}
+
+test "comparison helper" {
+    compare(100, 100);
+    compare("CRAX", "CRAX");
+}
+
+test "logical OR operator" {
+    var bool b1 = true ~ false;
+    var bool b2 = false ~ false;
+    checke(b1 == true);
+    checke(b2 == false);
+}
+
+test "error assertion checkerror" {
+    checkerror(maybe {
+        var int z = 0;
+        var int x = 10 / z;
+    });
+}

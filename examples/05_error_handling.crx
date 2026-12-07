@@ -1,0 +1,47 @@
+// CRAX Example 05: Error Handling with maybe / solve
+// Motto: Control, Lightness, Security
+
+show("=== CRAX 05 ERROR HANDLING ===");
+
+// 1. DivisionError Handling
+maybe {
+    show("Attempting division by zero...");
+    var int denom = 0;
+    var int result = 100 / denom;
+    show("This line should not be reached:", result);
+}
+solve (DivisionError) {
+    show("Successfully caught typed 'DivisionError'!");
+}
+solve {
+    show("General solve fallback handler.");
+}
+
+// 2. IndexError Handling
+maybe {
+    show("Attempting array out-of-bounds access...");
+    array int test_arr -3- = [1, 2, 3];
+    var int invalid_elem = test_arr[10];
+    show("Invalid elem:", invalid_elem);
+}
+solve (IndexError) {
+    show("Successfully caught typed 'IndexError'!");
+}
+solve {
+    show("General solve handler.");
+}
+
+// 3. NullPointerError Handling
+maybe {
+    show("Attempting null pointer dereference...");
+    ptr int null_ptr = 0;
+    show(value null_ptr);
+}
+solve (NullPointerError) {
+    show("Successfully caught 'NullPointerError'!");
+}
+solve {
+    show("General solve handler.");
+}
+
+show("All error scenarios safely recovered!");

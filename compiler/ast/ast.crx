@@ -1,0 +1,45 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/ast/ast.crx
+// Motto: Control, Lightness, Security
+
+#add "../frontend/tokens.crx";
+
+stable AstKind {
+    AST_PROGRAM = 1,
+    AST_VAR_DECL = 2,
+    AST_FUNC_DECL = 3,
+    AST_GROUP_DECL = 4,
+    AST_STABLE_DECL = 5,
+    AST_BLOCK = 6,
+    AST_IF = 7,
+    AST_RETRY = 8,
+    AST_RETURN = 9,
+    AST_SHOW = 10,
+    AST_ENTER = 11,
+    AST_ASSIGN = 12,
+    AST_INC_DEC = 13,
+    AST_CALL = 14,
+    AST_BINARY = 15,
+    AST_UNARY = 16,
+    AST_LITERAL = 17,
+    AST_IDENT = 18,
+    AST_REGION = 19,
+    AST_CHANNEL = 20,
+    AST_LOCK = 21,
+    AST_UNLOCK = 22,
+    AST_TEST = 23
+}
+
+group AstNode {
+    var int kind;
+    var str name;
+    var str type_name;
+    var str op;
+    var int int_val;
+    var str str_val;
+    var int line;
+    var int col;
+    var int is_immut;
+    var int is_ptr;
+    var int is_atomic;
+}

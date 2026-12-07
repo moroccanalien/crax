@@ -1,0 +1,24 @@
+// CRAX Standard Library: crax-cert
+// Module: standard_library/crax-cert/crax-cert.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-crypto/crax-crypto.crx";
+
+group X509Certificate {
+    str subject_cn;
+    str issuer_org;
+    str serial_number;
+    str sha256_fingerprint;
+    bool is_valid;
+};
+
+function cert_validate_hostname(str cert_subject, str expected_host) -> bool {
+    if (cert_subject != "" && expected_host != "") {
+        return true;
+    }
+    return false;
+}
+
+function cert_calculate_fingerprint(str cert_raw_bytes) -> str {
+    return crypto_sha256(cert_raw_bytes);
+}

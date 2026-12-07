@@ -1,0 +1,23 @@
+// CRAX Networking Example: Network Diagnostics & Latency Probe
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-netdiag/crax-netdiag.crx";
+
+show("=======================================================");
+show("  CRAX Network Diagnostics & Latency Probe (crax-netdiag)");
+show("=======================================================");
+
+show("1. Local Network Interface Discovery:");
+var str ifaces = netdiag_list_interfaces();
+show("  ", ifaces);
+
+show("2. Real-time TCP RTT Latency Probe to google.com:80:");
+var str rtt_result = netdiag_ping_host("google.com", 80, 3);
+show("  ", rtt_result);
+
+show("3. Port Inspection on Target Endpoint (127.0.0.1:20-25):");
+var str port_scan = netdiag_scan_ports("127.0.0.1", 20, 25, 50);
+show("  ", port_scan);
+
+show("=======================================================");
+show("Diagnostic Probe Complete.");

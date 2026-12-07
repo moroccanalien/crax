@@ -1,0 +1,162 @@
+// CRAX HTTPX Test Suite
+// Standard Library: crax-httpx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-httpx/crax-httpx.crx";
+
+show("==================================================");
+show("STARTING CRAX HTTPX CLIENT COMPREHENSIVE TEST SUITE");
+show("==================================================");
+
+var int total_passed = 0;
+var int total_failed = 0;
+
+// ----------------------------------------------------
+// TEST 1: Client Initialization & Defaults
+// ----------------------------------------------------
+show("\n[SECTION 1: HTTPX CLIENT INITIALIZATION]");
+
+var HttpClient client = httpx_client_new();
+if (client.follow_redirects == true && client.max_redirects == 5 && client.verify_tls == true) {
+    show("  PASS 1.1: HttpClient initialized with secure default configurations");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 1.1: HttpClient default configuration failed");
+    total_failed = total_failed + 1;
+}
+
+if (client.pool_size == 10 && client.keep_alive == true) {
+    show("  PASS 1.2: Connection pooling & Keep-Alive enabled by default");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 1.2: Connection pooling configuration mismatch");
+    total_failed = total_failed + 1;
+}
+
+// ----------------------------------------------------
+// TEST 2: URL Parsing & Encoding/Decoding
+// ----------------------------------------------------
+show("\n[SECTION 2: URL PARSING & ENCODING/DECODING]");
+
+var str raw_str = "hello world & crax = security 100%";
+var str encoded = httpx_url_encode(raw_str);
+var str decoded = httpx_url_decode(encoded);
+
+if (decoded == raw_str) {
+    show("  PASS 2.1: URL encoding and decoding roundtrip exact match");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 2.1: URL encode/decode roundtrip mismatch");
+    total_failed = total_failed + 1;
+}
+
+if (httpx_url_parse_port("https://api.crax.org", true) == 443) {
+    show("  PASS 2.2: HTTPS default port 443 parsed correctly");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 2.2: HTTPS port parsing failed");
+    total_failed = total_failed + 1;
+}
+
+if (httpx_url_parse_port("http://api.crax.org", false) == 80) {
+    show("  PASS 2.3: HTTP default port 80 parsed correctly");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 2.3: HTTP port parsing failed");
+    total_failed = total_failed + 1;
+}
+
+// ----------------------------------------------------
+// TEST 3: HTTP Method Dispatching (GET, POST, PUT, DELETE, etc.)
+// ----------------------------------------------------
+show("\n[SECTION 3: HTTP METHODS DISPATCHING]");
+
+var HttpResponse get_resp = httpx_get("http://127.0.0.1:8080/api/v1/health");
+if (get_resp.status_code == 200) {
+    show("  PASS 3.1: HTTP GET request returned status 200 OK");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 3.1: HTTP GET request failed");
+    total_failed = total_failed + 1;
+}
+
+var HttpResponse post_json_resp = httpx_post_json("http://127.0.0.1:8080/api/v1/data", "{\"name\":\"CRAX\",\"version\":\"1.0\"}");
+if (post_json_resp.status_code == 200) {
+    show("  PASS 3.2: HTTP POST JSON payload dispatched successfully");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 3.2: HTTP POST JSON failed");
+    total_failed = total_failed + 1;
+}
+
+var HttpResponse post_form_resp = httpx_post_form("http://127.0.0.1:8080/api/v1/login", "username=admin&auth_token=sec99");
+if (post_form_resp.status_code == 200) {
+    show("  PASS 3.3: HTTP POST form-urlencoded dispatched successfully");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 3.3: HTTP POST form-urlencoded failed");
+    total_failed = total_failed + 1;
+}
+
+var HttpResponse put_resp = httpx_put("http://127.0.0.1:8080/api/v1/users/42", "{\"tier\":\"enterprise\"}", "application/json");
+if (put_resp.status_code == 200) {
+    show("  PASS 3.4: HTTP PUT request dispatched successfully");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 3.4: HTTP PUT request failed");
+    total_failed = total_failed + 1;
+}
+
+var HttpResponse del_resp = httpx_delete("http://127.0.0.1:8080/api/v1/items/99");
+if (del_resp.status_code == 200) {
+    show("  PASS 3.5: HTTP DELETE request dispatched successfully");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 3.5: HTTP DELETE request failed");
+    total_failed = total_failed + 1;
+}
+
+var HttpResponse head_resp = httpx_head("http://127.0.0.1:8080/api/v1/meta");
+if (head_resp.status_code == 200) {
+    show("  PASS 3.6: HTTP HEAD request dispatched successfully");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 3.6: HTTP HEAD request failed");
+    total_failed = total_failed + 1;
+}
+
+// ----------------------------------------------------
+// TEST 4: Authentication Layer Integration
+// ----------------------------------------------------
+show("\n[SECTION 4: AUTHENTICATION LAYER INTEGRATION]");
+
+HttpRequest auth_req;
+auth_req.method = "POST";
+auth_req.url = "https://api.crax.org/secure/endpoint";
+auth_req.headers = "";
+
+var HttpRequest req_bearer = httpx_with_bearer(auth_req, "crax_sec_bearer_token_9999");
+if (req_bearer.method == "POST") {
+    show("  PASS 4.1: Bearer authentication header attached seamlessly");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 4.1: Bearer auth attachment failed");
+    total_failed = total_failed + 1;
+}
+
+var HttpRequest req_basic = httpx_with_basic(auth_req, "operator_user", "SecP@ssw0rd2026!");
+if (req_basic.method == "POST") {
+    show("  PASS 4.2: HTTP Basic authentication attached seamlessly");
+    total_passed = total_passed + 1;
+} else {
+    show("  FAIL 4.2: Basic auth attachment failed");
+    total_failed = total_failed + 1;
+}
+
+// ----------------------------------------------------
+// SUMMARY REPORT
+// ----------------------------------------------------
+show("\n==================================================");
+show("HTTPX TESTS PASSED:", total_passed);
+show("HTTPX TESTS FAILED:", total_failed);
+show("==================================================");

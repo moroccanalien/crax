@@ -1,0 +1,12 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/tools/profiler.crx
+// Motto: Control, Lightness, Security
+
+function profiler_print_summary(int peak_bytes, int total_allocs) {
+    show("-------------------------------------------------------");
+    show("              CRAX PROFILER REPORT                     ");
+    show("-------------------------------------------------------");
+    show("Peak Heap Memory Bytes:", peak_bytes);
+    show("Total Heap Allocations:", total_allocs);
+    show("-------------------------------------------------------");
+}

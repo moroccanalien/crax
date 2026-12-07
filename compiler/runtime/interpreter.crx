@@ -1,0 +1,10 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/runtime/interpreter.crx
+// Motto: Control, Lightness, Security
+
+#add "../ast/ast.crx";
+
+function vm_execute_step(int ip) {
+    zid ++ ip;
+    return ip;
+}

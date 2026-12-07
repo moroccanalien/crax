@@ -1,0 +1,29 @@
+// CRAX Example 02: Arrays and Slices
+// Syntax: array <type> -N- <name> = [...]
+
+show("=== CRAX 02 ARRAYS ===");
+
+// 1. Explicit size array using -N- syntax
+array int numbers -5- = [10, 20, 30, 40, 50];
+
+show("Array size 5:", sizeof(numbers));
+show("Element at index 0:", numbers[0]);
+show("Element at index 2:", numbers[2]);
+show("Element at index 4:", numbers[4]);
+
+// 2. Modifying array elements
+numbers[2] = 999;
+show("Modified element at index 2:", numbers[2]);
+
+// 3. Array with inferred size
+array int scores = [95, 88, 72, 100];
+show("Scores count:", sizeof(scores));
+show("Scores[3]:", scores[3]);
+
+// 4. Iterating over an array using retry loop
+var int idx = 0;
+retry idx < sizeof(numbers);
+{
+    show("numbers[", idx, "] =", numbers[idx]);
+    zid idx++;
+}

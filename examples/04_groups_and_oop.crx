@@ -1,0 +1,74 @@
+// CRAX Example 04: Groups, Enums, Namespaces, Inheritance, and Interfaces
+// Motto: Control, Lightness, Security
+
+show("=== CRAX 04 GROUPS & OOP ===");
+
+// 1. Stable (Enum)
+stable SecurityLevel {
+    LOW = 1,
+    MEDIUM = 2,
+    HIGH = 3,
+    CRITICAL = 4
+};
+
+show("SecurityLevel CRITICAL level code:", SecurityLevel.CRITICAL);
+
+// 2. Need (Interface)
+need Device {
+    function start();
+    function stop();
+}
+
+// 3. Group (Struct) implementing Interface
+group Firewall need Device {
+    int port;
+    str rule_name;
+
+    function start() {
+        show("Firewall rule activated on port");
+    }
+
+    function stop() {
+        show("Firewall rule stopped");
+    }
+};
+
+Firewall fw;
+fw.port = 443;
+fw.rule_name = "HTTPS_ALLOW";
+show("Firewall config: rule =", fw.rule_name, "port =", fw.port);
+
+// 4. Groupall (Namespace)
+groupall CryptoEngine {
+    function get_algorithm_name() {
+        return "ChaCha20-Poly1305";
+    }
+
+    function hash_message(str msg) {
+        return crypto_sha256(msg);
+    }
+}
+
+show("CryptoEngine Algorithm:", CryptoEngine.get_algorithm_name());
+show("CryptoEngine Hash:", CryptoEngine.hash_message("SecurePacket"));
+
+// 5. Groupalso (Inheritance: Admin derives from User)
+group User {
+    str username;
+    int user_id;
+};
+
+groupalso Admin ; User {
+    public {
+        var int access_level;
+        var bool is_superadmin;
+    }
+}
+
+Admin admin_account;
+admin_account.username = "root";
+admin_account.user_id = 0;
+admin_account.access_level = 999;
+admin_account.is_superadmin = true;
+
+show("Admin Account:", admin_account.username, "ID:", admin_account.user_id, "Access:", admin_account.access_level);

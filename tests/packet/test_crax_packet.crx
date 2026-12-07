@@ -1,0 +1,32 @@
+// CRAX Test: Packet Parsing & Validation (crax-packet)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-packet/crax-packet.crx";
+
+show("=== RUNNING TEST: crax-packet Network Protocol Serializers ===");
+
+test "EtherType Protocol Constants" {
+    check(EtherType.ETHERTYPE_IPV4 == 2048);
+    check(EtherType.ETHERTYPE_ARP == 2054);
+    check(EtherType.ETHERTYPE_IPV6 == 34525);
+}
+
+test "IPv4 Packet Header Decoding" {
+    var str result = packet_validate_ipv4("Src: 192.168.1.50 -> Dst: 1.1.1.1 (TCP)");
+    show("Parsed IPv4 Info:", result);
+    check(result != "");
+}
+
+test "TCP Segment Header Decoding" {
+    var str result = packet_validate_tcp("Port 443 -> Port 54321 [ACK]");
+    show("Parsed TCP Info:", result);
+    check(result != "");
+}
+
+test "UDP Datagram Decoding" {
+    var str result = packet_validate_udp("Port 53 -> Port 53000 [DNS]");
+    show("Parsed UDP Info:", result);
+    check(result != "");
+}
+
+show("✔ crax-packet module tests completed successfully.");

@@ -1,0 +1,50 @@
+// CRAX Standard Library: crax-tcp
+// Module: standard_library/crax-tcp/crax-tcp.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-socket/crax-socket.crx";
+
+group TcpStream {
+    int socket_fd;
+    str peer_host;
+    int peer_port;
+    bool connected;
+};
+
+group TcpListener {
+    int listen_fd;
+    str bind_host;
+    int bind_port;
+    bool is_listening;
+};
+
+function tcp_connect_stream(str host, int port, int timeout_ms) -> int {
+    var int fd = socket_connect_timeout(host, port, timeout_ms);
+    return fd;
+}
+
+function tcp_send_all(int stream_fd, str data) -> int {
+    if (stream_fd < 0) {
+        return -1;
+    }
+    return socket_send_bytes(stream_fd, data);
+}
+
+function tcp_recv_data(int stream_fd, int max_len) -> str {
+    if (stream_fd < 0) {
+        return "";
+    }
+    return socket_recv_bytes(stream_fd, max_len);
+}
+
+function tcp_close_stream(int stream_fd) -> int {
+    return socket_close_fd(stream_fd);
+}
+
+function tcp_create_listener(str host, int port, int backlog) -> int {
+    return socket_bind_listen(host, port, backlog);
+}
+
+function tcp_accept_stream(int listener_fd) -> int {
+    return socket_accept_client(listener_fd);
+}

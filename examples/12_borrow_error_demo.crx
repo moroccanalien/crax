@@ -1,0 +1,10 @@
+// CRAX Example 12: Ownership & Immutability Violations (Compile Error Demonstration)
+// Run with: crax check examples/12_borrow_error_demo.crx
+
+var int system_port = 8080 immut;
+system_port = 9090; // Error: Cannot reassign immutable variable
+
+var str original_key = "MASTER_ROOT_KEY";
+var str moved_key = original_key; // Ownership moves here
+
+show(original_key); // Error: Use of moved value

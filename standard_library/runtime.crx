@@ -1,0 +1,9 @@
+// CRAX Standard Library: Concurrency & Runtime
+// Module: standard_library/runtime.crx
+// Motto: Control, Lightness, Security
+
+group SystemRuntime {
+    function wipe_buffer(int buffer_addr, int byte_length) {
+        show("Wiping memory buffer...");
+    }
+}

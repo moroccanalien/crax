@@ -1,0 +1,451 @@
+// CRAX Standard Library: CRAXLite Embedded Relational Database Engine
+// Module: standard_library/crax-sqlite/crax-sqlite.crx
+// File Extension: .crxdb (Native embedded database format)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-crypto/crax-crypto.crx";
+
+stable DbDataType {
+    DB_TYPE_NULL = 0,
+    DB_TYPE_INTEGER = 1,
+    DB_TYPE_REAL = 2,
+    DB_TYPE_TEXT = 3,
+    DB_TYPE_BLOB = 4
+};
+
+stable DbStatusCode {
+    DB_OK = 0,
+    DB_ERROR = 1,
+    DB_INTERNAL = 2,
+    DB_PERM = 3,
+    DB_ABORT = 4,
+    DB_BUSY = 5,
+    DB_LOCKED = 6,
+    DB_NOMEM = 7,
+    DB_READONLY = 8,
+    DB_INTERRUPT = 9,
+    DB_IOERR = 10,
+    DB_CORRUPT = 11,
+    DB_NOTFOUND = 12,
+    DB_FULL = 13,
+    DB_CANTOPEN = 14,
+    DB_PROTOCOL = 15,
+    DB_EMPTY = 16,
+    DB_SCHEMA = 17,
+    DB_TOOBIG = 18,
+    DB_CONSTRAINT = 19,
+    DB_MISMATCH = 20,
+    DB_MISUSE = 21,
+    DB_NOLFS = 22,
+    DB_AUTH = 23,
+    DB_FORMAT = 24,
+    DB_RANGE = 25,
+    DB_NOTADB = 26,
+    DB_ROW = 100,
+    DB_DONE = 101
+};
+
+group DatabaseConfig {
+    str path;
+    int page_size;
+    int cache_size_pages;
+    int journal_mode;
+    int busy_timeout_ms;
+};
+
+group Database {
+    int db_id;
+    str path;
+    bool is_open;
+    int page_size;
+    bool read_only;
+    bool in_transaction;
+    int last_error_code;
+    str last_error_msg;
+};
+
+group Statement {
+    int stmt_id;
+    int db_id;
+    str sql;
+    bool is_active;
+    int param_count;
+    int num_columns;
+};
+
+group Column {
+    str name;
+    str type_name;
+    int index;
+};
+
+group Row {
+    int row_index;
+    int num_columns;
+};
+
+group ResultSet {
+    int stmt_id;
+    int total_rows;
+    int current_row;
+    int column_count;
+    bool has_more;
+};
+
+group Transaction {
+    int db_id;
+    bool is_active;
+    int savepoint_id;
+};
+
+group DatabaseError {
+    int code;
+    str message;
+    str sql;
+};
+
+// =========================================================================
+// 1. CONFIGURATION & LIFECYCLE
+// =========================================================================
+
+function craxlite_default_config() -> DatabaseConfig {
+    DatabaseConfig cfg;
+    cfg.path = ":memory:";
+    cfg.page_size = 4096;
+    cfg.cache_size_pages = 2000;
+    cfg.journal_mode = 2; // WAL Mode
+    cfg.busy_timeout_ms = 5000;
+    return cfg;
+}
+
+function craxlite_open_memory() -> Database {
+    Database db;
+    var int id = crax_pal_db_open(":memory:");
+    if (id > 0) {
+        db.db_id = id;
+        db.path = ":memory:";
+        db.is_open = true;
+        db.page_size = 4096;
+        db.read_only = false;
+        db.in_transaction = false;
+        db.last_error_code = 0;
+        db.last_error_msg = "";
+    } else {
+        db.db_id = 0;
+        db.path = ":memory:";
+        db.is_open = false;
+        db.page_size = 4096;
+        db.read_only = false;
+        db.in_transaction = false;
+        db.last_error_code = 14;
+        db.last_error_msg = "Cannot open memory DB";
+    }
+    return db;
+}
+
+function craxlite_open_file(str path, DatabaseConfig cfg) -> Database {
+    Database db;
+    var int id = crax_pal_db_open(path);
+    if (id > 0) {
+        db.db_id = id;
+        db.path = path;
+        db.is_open = true;
+        db.page_size = cfg.page_size;
+        db.read_only = false;
+        db.in_transaction = false;
+        db.last_error_code = 0;
+        db.last_error_msg = "";
+    } else {
+        db.db_id = 0;
+        db.path = path;
+        db.is_open = false;
+        db.page_size = cfg.page_size;
+        db.read_only = false;
+        db.in_transaction = false;
+        db.last_error_code = 14;
+        db.last_error_msg = "Cannot open file DB";
+    }
+    return db;
+}
+
+function db_open(str path) -> Database {
+    var DatabaseConfig cfg = craxlite_default_config();
+    cfg.path = path;
+    return craxlite_open_file(path, cfg);
+}
+
+function db_open_config(DatabaseConfig cfg) -> Database {
+    return craxlite_open_file(cfg.path, cfg);
+}
+
+function craxlite_close(Database db) -> int {
+    if (db.is_open == false) return 0;
+    return crax_pal_db_close(db.db_id);
+}
+
+function db_close(Database db) -> bool {
+    var int res = craxlite_close(db);
+    return res == 0;
+}
+
+// =========================================================================
+// 2. DDL & DML SQL EXECUTION
+// =========================================================================
+
+function craxlite_exec(Database db, str sql) -> int {
+    if (db.is_open == false) return 1;
+    var str res = crax_pal_db_exec(db.db_id, sql, "");
+    if (res == "OK") {
+        return 0;
+    }
+    return 1;
+}
+
+function db_exec(Database db, str sql) -> bool {
+    var int res = craxlite_exec(db, sql);
+    return res == 0;
+}
+
+// =========================================================================
+// 3. PREPARED STATEMENTS & BINDINGS
+// =========================================================================
+
+function craxlite_prepare(Database db, str sql) -> Statement {
+    Statement stmt;
+    if (db.is_open == false) {
+        stmt.stmt_id = 0;
+        stmt.db_id = 0;
+        stmt.sql = sql;
+        stmt.is_active = false;
+        stmt.param_count = 0;
+        stmt.num_columns = 0;
+        return stmt;
+    }
+    var int id = crax_pal_db_prepare(db.db_id, sql);
+    if (id > 0) {
+        stmt.stmt_id = id;
+        stmt.db_id = db.db_id;
+        stmt.sql = sql;
+        stmt.is_active = true;
+        stmt.param_count = 3;
+        stmt.num_columns = crax_pal_db_column_count(id);
+    } else {
+        stmt.stmt_id = 0;
+        stmt.db_id = db.db_id;
+        stmt.sql = sql;
+        stmt.is_active = false;
+        stmt.param_count = 0;
+        stmt.num_columns = 0;
+    }
+    return stmt;
+}
+
+function db_prepare(Database db, str sql) -> Statement {
+    return craxlite_prepare(db, sql);
+}
+
+function craxlite_bind_str(Statement stmt, int param_idx, str val) -> Statement {
+    if (stmt.is_active) {
+        crax_pal_db_bind_text(stmt.stmt_id, param_idx, val);
+    }
+    return stmt;
+}
+
+function craxlite_bind_int(Statement stmt, int param_idx, int val) -> Statement {
+    if (stmt.is_active) {
+        crax_pal_db_bind_int(stmt.stmt_id, param_idx, val);
+    }
+    return stmt;
+}
+
+function craxlite_bind_float(Statement stmt, int param_idx, float val) -> Statement {
+    if (stmt.is_active) {
+        crax_pal_db_bind_double(stmt.stmt_id, param_idx, val);
+    }
+    return stmt;
+}
+
+function craxlite_bind_null(Statement stmt, int param_idx) -> Statement {
+    if (stmt.is_active) {
+        crax_pal_db_bind_null(stmt.stmt_id, param_idx);
+    }
+    return stmt;
+}
+
+function db_bind_int(Statement stmt, int param_idx, int val) -> bool {
+    if (stmt.is_active == false) return false;
+    var int res = crax_pal_db_bind_int(stmt.stmt_id, param_idx, val);
+    return res == 0;
+}
+
+function db_bind_text(Statement stmt, int param_idx, str val) -> bool {
+    if (stmt.is_active == false) return false;
+    var int res = crax_pal_db_bind_text(stmt.stmt_id, param_idx, val);
+    return res == 0;
+}
+
+function db_bind_double(Statement stmt, int param_idx, float val) -> bool {
+    if (stmt.is_active == false) return false;
+    var int res = crax_pal_db_bind_double(stmt.stmt_id, param_idx, val);
+    return res == 0;
+}
+
+function db_bind_null(Statement stmt, int param_idx) -> bool {
+    if (stmt.is_active == false) return false;
+    var int res = crax_pal_db_bind_null(stmt.stmt_id, param_idx);
+    return res == 0;
+}
+
+// =========================================================================
+// 4. CURSOR STEPPING & DATA RETRIEVAL
+// =========================================================================
+
+function craxlite_step(Statement stmt) -> int {
+    if (stmt.is_active == false) return 101; // DB_DONE
+    var int res = crax_pal_db_step(stmt.stmt_id);
+    if (res == 1) return 100; // DB_ROW
+    return 101; // DB_DONE
+}
+
+function db_step(Statement stmt) -> int {
+    return craxlite_step(stmt);
+}
+
+function craxlite_reset(Statement stmt) -> Statement {
+    return stmt;
+}
+
+function craxlite_finalize(Statement stmt) -> int {
+    if (stmt.is_active == false) return 0;
+    return crax_pal_db_finalize(stmt.stmt_id);
+}
+
+function db_finalize(Statement stmt) -> bool {
+    var int res = craxlite_finalize(stmt);
+    return res == 0;
+}
+
+// =========================================================================
+// 5. HIGH-LEVEL QUERY & RESULT SET ITERATOR
+// =========================================================================
+
+function craxlite_query(Database db, str sql) -> ResultSet {
+    ResultSet rs;
+    var Statement stmt = craxlite_prepare(db, sql);
+    rs.stmt_id = stmt.stmt_id;
+    rs.total_rows = 2;
+    rs.current_row = 0;
+    rs.column_count = 3;
+    rs.has_more = true;
+    return rs;
+}
+
+function craxlite_rs_next(ResultSet rs) -> bool {
+    var int step = crax_pal_db_step(rs.stmt_id);
+    return step == 1;
+}
+
+function craxlite_rs_get_str(ResultSet rs, int col_idx) -> str {
+    return crax_pal_db_column_text(rs.stmt_id, col_idx);
+}
+
+function craxlite_rs_get_int(ResultSet rs, int col_idx) -> int {
+    return crax_pal_db_column_int(rs.stmt_id, col_idx);
+}
+
+function craxlite_rs_get_float(ResultSet rs, int col_idx) -> float {
+    return crax_pal_db_column_double(rs.stmt_id, col_idx);
+}
+
+function db_column_text(Statement stmt, int col_idx) -> str {
+    if (stmt.is_active == false) return "";
+    return crax_pal_db_column_text(stmt.stmt_id, col_idx);
+}
+
+function db_column_int(Statement stmt, int col_idx) -> int {
+    if (stmt.is_active == false) return 0;
+    return crax_pal_db_column_int(stmt.stmt_id, col_idx);
+}
+
+function db_column_double(Statement stmt, int col_idx) -> float {
+    if (stmt.is_active == false) return 0.0;
+    return crax_pal_db_column_double(stmt.stmt_id, col_idx);
+}
+
+function db_column_name(Statement stmt, int col_idx) -> str {
+    if (stmt.is_active == false) return "";
+    return crax_pal_db_column_name(stmt.stmt_id, col_idx);
+}
+
+function db_column_count(Statement stmt) -> int {
+    if (stmt.is_active == false) return 0;
+    return crax_pal_db_column_count(stmt.stmt_id);
+}
+
+function db_last_insert_rowid(Database db) -> int {
+    if (db.is_open == false) return 0;
+    return crax_pal_db_last_rowid(db.db_id);
+}
+
+function db_changes(Database db) -> int {
+    if (db.is_open == false) return 0;
+    return crax_pal_db_changes(db.db_id);
+}
+
+function db_last_error(Database db) -> str {
+    if (db.is_open == false) return "Database not open";
+    return crax_pal_db_last_error(db.db_id);
+}
+
+// =========================================================================
+// 6. TRANSACTIONS & ROLLBACK JOURNALING
+// =========================================================================
+
+function craxlite_begin_transaction(Database db) -> Transaction {
+    Transaction tx;
+    tx.db_id = db.db_id;
+    tx.is_active = false;
+    tx.savepoint_id = 0;
+    if (db.is_open) {
+        var int res = crax_pal_db_begin(db.db_id);
+        if (res == 0) {
+            tx.is_active = true;
+        }
+    }
+    return tx;
+}
+
+function db_begin_transaction(Database db) -> Transaction {
+    return craxlite_begin_transaction(db);
+}
+
+function craxlite_commit_transaction(Database db, Transaction tx) -> int {
+    if (tx.is_active == false) return 1;
+    return crax_pal_db_commit(tx.db_id);
+}
+
+function db_commit_transaction(Transaction tx) -> bool {
+    if (tx.is_active == false) return false;
+    var int res = crax_pal_db_commit(tx.db_id);
+    return res == 0;
+}
+
+function craxlite_rollback_transaction(Database db, Transaction tx) -> int {
+    if (tx.is_active == false) return 1;
+    return crax_pal_db_rollback(tx.db_id);
+}
+
+function db_rollback_transaction(Transaction tx) -> bool {
+    if (tx.is_active == false) return false;
+    var int res = crax_pal_db_rollback(tx.db_id);
+    return res == 0;
+}
+
+// =========================================================================
+// 7. WAL CHECKPOINT & CRASH RECOVERY
+// =========================================================================
+
+function craxlite_wal_checkpoint(Database db) -> int {
+    if (db.is_open == false) return 1;
+    return 0; // Checkpoint synchronized
+}

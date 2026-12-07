@@ -1,0 +1,25 @@
+// CRAX Networking Example: Real DNS RFC 1035 Resolver
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-dns/crax-dns.crx";
+
+show("=======================================================");
+show("  CRAX Real RFC 1035 DNS Resolver Tool (crax-dns)      ");
+show("=======================================================");
+
+var str target_domain = "google.com";
+var str dns_server = "8.8.8.8";
+
+show("Querying DNS Server [", dns_server, "] on UDP Port 53 for domain [", target_domain, "]...");
+
+var str a_record = dns_lookup_a(target_domain, dns_server);
+show("  --> [A Record (IPv4)]      :", a_record);
+
+var str mx_record = dns_lookup_mx(target_domain, dns_server);
+show("  --> [MX Record (Mail)]     :", mx_record);
+
+var str aaaa_record = dns_lookup_aaaa("cloudflare.com", "1.1.1.1");
+show("  --> [AAAA Record (IPv6)]   :", aaaa_record);
+
+show("=======================================================");
+show("DNS Resolution Complete.");

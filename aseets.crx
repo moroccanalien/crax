@@ -1,0 +1,16 @@
+project {
+    name = "craxc";
+    version = "1.0.0";
+}
+
+dependencies {
+    compiler = "./compiler/cli/main.crx";
+    crypto = "./standard_library/crypto.crx";
+    runtime = "./standard_library/runtime.crx";
+    io = "./standard_library/io.crx";
+}
+
+compiler {
+    optimization = "high";
+    architecture = "x86_64";
+}

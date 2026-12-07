@@ -1,0 +1,28 @@
+// CRAX Standard Library: crax-proxy (HTTP CONNECT & SOCKS5 RFC 1928)
+// Module: standard_library/crax-proxy/crax-proxy.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tcp/crax-tcp.crx";
+
+stable ProxyType {
+    PROXY_HTTP = 1,
+    PROXY_SOCKS4 = 2,
+    PROXY_SOCKS5 = 3
+};
+
+group ProxyTunnel {
+    int socket_fd;
+    str proxy_host;
+    int proxy_port;
+    str target_host;
+    int target_port;
+    int proxy_type;
+};
+
+function proxy_connect_http(str proxy_host, int proxy_port, str target_host, int target_port) -> int {
+    return crax_pal_proxy_http_tunnel(proxy_host, proxy_port, target_host, target_port, 5000);
+}
+
+function proxy_connect_socks5(str proxy_host, int proxy_port, str target_host, int target_port) -> int {
+    return crax_pal_proxy_socks5_tunnel(proxy_host, proxy_port, target_host, target_port, 5000);
+}

@@ -1,0 +1,25 @@
+// CRAX Networking Example: UDP Datagram Client
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-udp/crax-udp.crx";
+
+show("=======================================================");
+show("  CRAX UDP Datagram Client (crax-udp)                  ");
+show("=======================================================");
+
+var str target_host = "127.0.0.1";
+var int target_port = 19999;
+
+var int client_sock = udp_create_socket();
+if (client_sock < 0) {
+    show("ERROR: Failed to create UDP socket!");
+    return 1;
+}
+
+show("UDP Socket created on fd:", client_sock);
+var str payload = "CRAX_DATAGRAM_PAYLOAD_V1";
+var int sent = udp_send_datagram(client_sock, payload, target_host, target_port);
+show("Dispatched UDP datagram of size:", sent, "bytes to", target_host, ":", target_port);
+
+udp_close_socket(client_sock);
+show("UDP Client closed.");

@@ -1,0 +1,49 @@
+// CRAX Standard Library: crax-udp
+// Module: standard_library/crax-udp/crax-udp.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-socket/crax-socket.crx";
+
+group UdpSocket {
+    int socket_fd;
+    str bind_host;
+    int bind_port;
+    bool bound;
+};
+
+function udp_create_socket() -> int {
+    var int fd = socket_open(2, 2, 17);
+    return fd;
+}
+
+function udp_bind_socket(str host, int port) -> int {
+    var int fd = socket_open(2, 2, 17);
+    if (fd < 0) {
+        return -1;
+    }
+    socket_set_opt_reuseaddr(fd, 1);
+    var int b_res = crax_pal_bind(fd, host, port);
+    if (b_res < 0) {
+        socket_close_fd(fd);
+        return -1;
+    }
+    return fd;
+}
+
+function udp_send_datagram(int fd, str data, str host, int port) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return socket_sendto_bytes(fd, data, host, port);
+}
+
+function udp_recv_datagram(int fd, int max_len) -> str {
+    if (fd < 0) {
+        return "";
+    }
+    return socket_recvfrom_bytes(fd, max_len);
+}
+
+function udp_close_socket(int fd) -> int {
+    return socket_close_fd(fd);
+}

@@ -1,0 +1,121 @@
+// CRAX Standard Library: crax-socket
+// Module: standard_library/crax-socket/crax-socket.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-net/crax-net.crx";
+
+group Socket {
+    int fd;
+    int family;
+    int socket_type;
+    int protocol;
+    bool is_open;
+    int timeout_ms;
+};
+
+function socket_open(int family, int socket_type, int protocol) -> int {
+    var int fd = crax_pal_socket(family, socket_type, protocol);
+    return fd;
+}
+
+function socket_close_fd(int fd) -> int {
+    if (fd >= 0) {
+        return crax_pal_close(fd);
+    }
+    return 0;
+}
+
+function socket_bind_listen(str host, int port, int backlog) -> int {
+    var int fd = crax_pal_socket(2, 1, 0);
+    if (fd < 0) {
+        return -1;
+    }
+    crax_pal_set_reuseaddr(fd, 1);
+    var int b_res = crax_pal_bind(fd, host, port);
+    if (b_res < 0) {
+        crax_pal_close(fd);
+        return -1;
+    }
+    var int l_res = crax_pal_listen(fd, backlog);
+    if (l_res < 0) {
+        crax_pal_close(fd);
+        return -1;
+    }
+    return fd;
+}
+
+function socket_accept_client(int server_fd) -> int {
+    if (server_fd < 0) {
+        return -1;
+    }
+    return crax_pal_accept(server_fd);
+}
+
+function socket_connect_timeout(str host, int port, int timeout_ms) -> int {
+    var int fd = crax_pal_socket(2, 1, 0);
+    if (fd < 0) {
+        return -1;
+    }
+    var int res = crax_pal_connect(fd, host, port, timeout_ms);
+    if (res < 0) {
+        crax_pal_close(fd);
+        return -1;
+    }
+    return fd;
+}
+
+function socket_send_bytes(int fd, str data) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return crax_pal_send(fd, data, 0);
+}
+
+function socket_recv_bytes(int fd, int max_len) -> str {
+    if (fd < 0) {
+        return "";
+    }
+    return crax_pal_recv(fd, max_len);
+}
+
+function socket_sendto_bytes(int fd, str data, str host, int port) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return crax_pal_sendto(fd, data, 0, host, port);
+}
+
+function socket_recvfrom_bytes(int fd, int max_len) -> str {
+    if (fd < 0) {
+        return "";
+    }
+    return crax_pal_recvfrom(fd, max_len);
+}
+
+function socket_set_opt_timeout(int fd, int timeout_ms) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return crax_pal_set_timeout(fd, timeout_ms);
+}
+
+function socket_set_opt_reuseaddr(int fd, int enable) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return crax_pal_set_reuseaddr(fd, enable);
+}
+
+function socket_set_opt_nonblocking(int fd, int enable) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return crax_pal_set_nonblocking(fd, enable);
+}
+
+function socket_shutdown_fd(int fd, int how) -> int {
+    if (fd < 0) {
+        return -1;
+    }
+    return crax_pal_shutdown(fd, how);
+}

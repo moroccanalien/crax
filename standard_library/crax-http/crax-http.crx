@@ -1,0 +1,61 @@
+// CRAX Standard Library: crax-http
+// Module: standard_library/crax-http/crax-http.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tcp/crax-tcp.crx";
+
+stable HttpStatus {
+    HTTP_OK = 200,
+    HTTP_CREATED = 201,
+    HTTP_ACCEPTED = 202,
+    HTTP_MOVED_PERMANENTLY = 301,
+    HTTP_FOUND = 302,
+    HTTP_NOT_MODIFIED = 304,
+    HTTP_BAD_REQUEST = 400,
+    HTTP_UNAUTHORIZED = 401,
+    HTTP_FORBIDDEN = 403,
+    HTTP_NOT_FOUND = 404,
+    HTTP_METHOD_NOT_ALLOWED = 405,
+    HTTP_INTERNAL_SERVER_ERROR = 500,
+    HTTP_BAD_GATEWAY = 502,
+    HTTP_SERVICE_UNAVAILABLE = 503
+};
+
+group HttpRequest {
+    str method;
+    str host;
+    int port;
+    str path;
+    str headers;
+    str body;
+};
+
+group HttpResponse {
+    int status_code;
+    str headers;
+    str body;
+};
+
+function http_client_get(str host, int port, str path) -> str {
+    return crax_pal_http_get(host, port, path);
+}
+
+function http_client_post(str host, int port, str path, str body, str content_type) -> str {
+    return crax_pal_http_post(host, port, path, body, content_type);
+}
+
+function http_client_request(str method, str host, int port, str path, str headers, str body) -> str {
+    return crax_pal_http_request(method, host, port, path, headers, body, 5000);
+}
+
+function http_get_status_code(str response) -> int {
+    return crax_pal_http_parse_status(response);
+}
+
+function http_get_header_value(str response, str header_name) -> str {
+    return crax_pal_http_parse_header(response, header_name);
+}
+
+function http_get_body_content(str response) -> str {
+    return crax_pal_http_parse_body(response);
+}

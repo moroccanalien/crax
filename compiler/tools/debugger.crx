@@ -1,0 +1,7 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/tools/debugger.crx
+// Motto: Control, Lightness, Security
+
+function debugger_set_breakpoint(str file, int line) {
+    show("Breakpoint set at:", file, ":", line);
+}

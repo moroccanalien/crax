@@ -1,0 +1,41 @@
+// CRAX Standard Library: crax-dns
+// Module: standard_library/crax-dns/crax-dns.crx
+// Motto: Control, Lightness, Security
+
+stable DnsRecordType {
+    DNS_TYPE_A = 1,
+    DNS_TYPE_NS = 2,
+    DNS_TYPE_CNAME = 5,
+    DNS_TYPE_SOA = 6,
+    DNS_TYPE_PTR = 12,
+    DNS_TYPE_MX = 15,
+    DNS_TYPE_TXT = 16,
+    DNS_TYPE_AAAA = 28
+};
+
+group DnsAnswer {
+    str domain;
+    int record_type;
+    str record_data;
+    int ttl;
+};
+
+function dns_query_record(str domain, int record_type, str dns_server) -> str {
+    return crax_pal_dns_query(domain, record_type, dns_server, 4000);
+}
+
+function dns_lookup_a(str domain, str dns_server) -> str {
+    return crax_pal_dns_resolve_a(domain, dns_server);
+}
+
+function dns_lookup_aaaa(str domain, str dns_server) -> str {
+    return crax_pal_dns_resolve_aaaa(domain, dns_server);
+}
+
+function dns_lookup_cname(str domain, str dns_server) -> str {
+    return crax_pal_dns_resolve_cname(domain, dns_server);
+}
+
+function dns_lookup_mx(str domain, str dns_server) -> str {
+    return crax_pal_dns_resolve_mx(domain, dns_server);
+}

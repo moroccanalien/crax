@@ -1,0 +1,25 @@
+// CRAX Standard Library: Cryptography
+// Module: standard_library/crypto.crx
+// Motto: Control, Lightness, Security
+
+group SecurityCrypto {
+    function sha256_hash(str input) -> str {
+        return crypto_sha256(input);
+    }
+
+    function sha3_256_hash(str input) -> str {
+        return crypto_sha3_256(input);
+    }
+
+    function sha3_512_hash(str input) -> str {
+        return crypto_sha3_512(input);
+    }
+
+    function hmac_sha256_tag(str key, str message) -> str {
+        return crypto_hmac_sha256(key, message);
+    }
+
+    function verify_constant_time(str a, str b) -> bool {
+        return crypto_constant_time_equals(a, b);
+    }
+}

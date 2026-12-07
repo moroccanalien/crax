@@ -1,0 +1,26 @@
+// CRAX Test: Network Diagnostics (crax-netdiag)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-netdiag/crax-netdiag.crx";
+
+show("=== RUNNING TEST: crax-netdiag Connection Inspection & Latency Probes ===");
+
+test "Network Interfaces Discovery" {
+    var str ifaces = netdiag_list_interfaces();
+    show("Discovered System Interfaces:", ifaces);
+    check(ifaces != "");
+}
+
+test "Live TCP RTT Ping to google.com:80" {
+    var str ping_res = netdiag_ping_host("google.com", 80, 2);
+    show("Live TCP Ping Result:", ping_res);
+    check(ping_res != "");
+}
+
+test "Local Port Scanner Inspection" {
+    var str scan_res = netdiag_scan_ports("127.0.0.1", 80, 85, 100);
+    show("Port Scan Output:", scan_res);
+    check(scan_res != "");
+}
+
+show("✔ crax-netdiag module tests completed successfully.");

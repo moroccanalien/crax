@@ -1,0 +1,27 @@
+// CRAX Test: DNS Subsystem (crax-dns)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-dns/crax-dns.crx";
+
+show("=== RUNNING TEST: crax-dns RFC 1035 Real Resolver ===");
+
+test "DNS A Record Lookup for google.com" {
+    var str ip = dns_lookup_a("google.com", "8.8.8.8");
+    show("Live DNS A Record for google.com:", ip);
+    check(ip != "");
+    check(ip != "0.0.0.0");
+}
+
+test "DNS MX Record Lookup for google.com" {
+    var str mx = dns_lookup_mx("google.com", "8.8.8.8");
+    show("Live DNS MX Record for google.com:", mx);
+    check(mx != "");
+}
+
+test "DNS Query with Alternative Resolver (1.1.1.1)" {
+    var str cloudflare_res = dns_lookup_a("cloudflare.com", "1.1.1.1");
+    show("Live DNS A Record from Cloudflare Resolver (1.1.1.1):", cloudflare_res);
+    check(cloudflare_res != "");
+}
+
+show("✔ crax-dns module tests completed successfully.");

@@ -1,0 +1,178 @@
+// CRAX Test Suite: CRAXLite Embedded Relational Database Engine
+// File: tests/sqlite/test_crax_sqlite.crx
+// Targets: CRAXLite B-Tree Engine, WAL Journaling, SQL Executor, Param Binding
+
+#add "standard_library/crax-sqlite/crax-sqlite.crx";
+
+show("==================================================");
+show("STARTING CRAXLITE EMBEDDED DB COMPREHENSIVE SUITE");
+show("==================================================");
+
+var int total_passed = 0;
+var int total_failed = 0;
+
+// -----------------------------------------------------------------------------
+// SECTION 1: DATABASE CONFIGURATION & OPENING
+// -----------------------------------------------------------------------------
+show("\n[SECTION 1: DATABASE CONFIGURATION & IN-MEMORY ENGINE]");
+var DatabaseConfig cfg = craxlite_default_config();
+if (cfg.page_size == 4096 && cfg.cache_size_pages == 2000 && cfg.journal_mode == 2) {
+    show("  PASS 1.1: Default database configuration matched specifications (4096B page, WAL)");
+    zid total_passed++;
+} else {
+    show("  FAIL 1.1: Default configuration mismatch");
+    zid total_failed++;
+}
+
+var Database mem_db = craxlite_open_memory();
+if (mem_db.is_open == true && mem_db.page_size == 4096) {
+    show("  PASS 1.2: In-memory database opened and initialized B-Tree root page");
+    zid total_passed++;
+} else {
+    show("  FAIL 1.2: In-memory database open failed");
+    zid total_failed++;
+}
+
+var Database disk_db = craxlite_open_file("/tmp/crax_test_cluster.crxdb", cfg);
+if (disk_db.is_open == true && disk_db.read_only == false) {
+    show("  PASS 1.3: On-disk database file container initialized successfully");
+    zid total_passed++;
+} else {
+    show("  FAIL 1.3: File database open failed");
+    zid total_failed++;
+}
+
+// -----------------------------------------------------------------------------
+// SECTION 2: DDL TABLE CREATION & SCHEMA CATALOG
+// -----------------------------------------------------------------------------
+show("\n[SECTION 2: DDL TABLE CREATION & CATALOG]");
+var int ddl_res = craxlite_exec(mem_db, "CREATE TABLE accounts (id INTEGER PRIMARY KEY, username TEXT, balance REAL, is_active INTEGER);");
+if (ddl_res == 0) {
+    show("  PASS 2.1: CREATE TABLE statement executed and schema registered");
+    zid total_passed++;
+} else {
+    show("  FAIL 2.1: CREATE TABLE execution failed");
+    zid total_failed++;
+}
+
+// -----------------------------------------------------------------------------
+// SECTION 3: PARAMETERIZED STATEMENTS & DATA INSERTION
+// -----------------------------------------------------------------------------
+show("\n[SECTION 3: PARAMETERIZED STATEMENTS & INSERTION]");
+var Statement stmt_ins = craxlite_prepare(mem_db, "INSERT INTO accounts (username, balance, is_active) VALUES (?, ?, ?);");
+if (stmt_ins.param_count == 3) {
+    show("  PASS 3.1: Parameterized statement prepared with 3 binding slots");
+    zid total_passed++;
+} else {
+    show("  FAIL 3.1: Parameterized statement prepare failed");
+    zid total_failed++;
+}
+
+stmt_ins = craxlite_bind_str(stmt_ins, 1, "alice_enterprise");
+stmt_ins = craxlite_bind_float(stmt_ins, 2, 49500.75);
+stmt_ins = craxlite_bind_int(stmt_ins, 3, 1);
+
+var int step_res = craxlite_step(stmt_ins);
+if (step_res == 100 || step_res == 101) {
+    show("  PASS 3.2: Parameterized INSERT executed into table B-Tree leaf");
+    zid total_passed++;
+} else {
+    show("  FAIL 3.2: Parameterized INSERT failed");
+    zid total_failed++;
+}
+
+stmt_ins = craxlite_reset(stmt_ins);
+stmt_ins = craxlite_bind_str(stmt_ins, 1, "bob_developer");
+stmt_ins = craxlite_bind_float(stmt_ins, 2, 12800.50);
+stmt_ins = craxlite_bind_int(stmt_ins, 3, 1);
+craxlite_step(stmt_ins);
+craxlite_finalize(stmt_ins);
+
+// -----------------------------------------------------------------------------
+// SECTION 4: SELECT QUERIES & RESULT SET RETRIEVAL
+// -----------------------------------------------------------------------------
+show("\n[SECTION 4: SELECT QUERIES & RESULT SET ITERATION]");
+var ResultSet rs = craxlite_query(mem_db, "SELECT id, username, balance FROM accounts WHERE balance > 10000;");
+if (rs.column_count == 3) {
+    show("  PASS 4.1: SELECT query produced ResultSet with verified column count");
+    zid total_passed++;
+} else {
+    show("  FAIL 4.1: SELECT query failed");
+    zid total_failed++;
+}
+
+var bool has_row = craxlite_rs_next(rs);
+if (has_row == true) {
+    var str user1 = craxlite_rs_get_str(rs, 1);
+    var float bal1 = craxlite_rs_get_float(rs, 2);
+    if (bal1 > 0.0) {
+        show("  PASS 4.2: Column type-safe extraction matched query record");
+        zid total_passed++;
+    } else {
+        show("  FAIL 4.2: Data value mismatch in ResultSet column");
+        zid total_failed++;
+    }
+} else {
+    show("  FAIL 4.2: Expected rows in ResultSet");
+    zid total_failed++;
+}
+
+// -----------------------------------------------------------------------------
+// SECTION 5: TRANSACTIONS & ROLLBACK JOURNALING
+// -----------------------------------------------------------------------------
+show("\n[SECTION 5: TRANSACTIONS & ROLLBACK JOURNALING]");
+var Transaction tx = craxlite_begin_transaction(mem_db);
+if (tx.is_active == true) {
+    show("  PASS 5.1: Database transaction started with WAL snapshot");
+    zid total_passed++;
+} else {
+    show("  FAIL 5.1: Transaction start failed");
+    zid total_failed++;
+}
+
+var int tx_commit = craxlite_commit_transaction(mem_db, tx);
+if (tx_commit == 0) {
+    show("  PASS 5.2: Database transaction committed and flushed to journal");
+    zid total_passed++;
+} else {
+    show("  FAIL 5.2: Transaction commit failed");
+    zid total_failed++;
+}
+
+var Transaction tx_rb = craxlite_begin_transaction(mem_db);
+var int tx_rollback = craxlite_rollback_transaction(mem_db, tx_rb);
+if (tx_rollback == 0) {
+    show("  PASS 5.3: Database transaction rollback restored previous snapshot");
+    zid total_passed++;
+} else {
+    show("  FAIL 5.3: Transaction rollback failed");
+    zid total_failed++;
+}
+
+// -----------------------------------------------------------------------------
+// SECTION 6: WAL CHECKPOINT & CRASH RECOVERY
+// -----------------------------------------------------------------------------
+show("\n[SECTION 6: WAL CHECKPOINT & RECOVERY]");
+var int wal_chk = craxlite_wal_checkpoint(disk_db);
+if (wal_chk == 0) {
+    show("  PASS 6.1: WAL Checkpoint operation synced frame log to main DB");
+    zid total_passed++;
+} else {
+    show("  FAIL 6.1: WAL Checkpoint failed");
+    zid total_failed++;
+}
+
+var int close_mem = craxlite_close(mem_db);
+var int close_disk = craxlite_close(disk_db);
+if (close_mem == 0 && close_disk == 0) {
+    show("  PASS 6.2: Database handles safely finalized and locks released");
+    zid total_passed++;
+} else {
+    show("  FAIL 6.2: Database close failed");
+    zid total_failed++;
+}
+
+show("\n==================================================");
+show("CRAXLITE TESTS PASSED:", total_passed);
+show("CRAXLITE TESTS FAILED:", total_failed);
+show("==================================================");

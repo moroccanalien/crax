@@ -1,0 +1,19 @@
+// CRAX Test: HTTPS Subsystem (crax-https)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-https/crax-https.crx";
+
+show("=== RUNNING TEST: crax-https Secure HTTP Client ===");
+
+test "HTTPS GET Request to Live Endpoint" {
+    var str resp = https_client_get("cloudflare.com", 443, "/");
+    check(resp != "");
+    var int status = http_get_status_code(resp);
+    show("Live HTTPS Response Status Code:", status);
+    check(status == 301 ~ status == 200 ~ status == 302);
+    var str server = http_get_header_value(resp, "Server");
+    show("Live HTTPS Server:", server);
+    check(server == "cloudflare");
+}
+
+show("✔ crax-https module tests completed successfully.");

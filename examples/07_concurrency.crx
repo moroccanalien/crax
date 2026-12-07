@@ -1,0 +1,41 @@
+// CRAX Example 07: Concurrency (Threads, Locks, Fair RWLocks, Channels, Atomics)
+// Motto: Control, Lightness, Security
+
+show("=== CRAX 07 CONCURRENCY ===");
+
+// 1. Atomic Variables
+be int global_counter = 0;
+zid global_counter++;
+zid global_counter++;
+show("Atomic Counter initial value:", global_counter);
+
+// 2. Locks & Fair RWLocks
+allow database_lock;
+show("--- Acquiring Read Lock ---");
+readlock(database_lock);
+show("Performing read operations safely...");
+unlock(database_lock);
+
+show("--- Acquiring Exclusive Write Lock ---");
+writelock(database_lock);
+zid global_counter++;
+show("Updated shared state under write lock to:", global_counter);
+unlock(database_lock);
+
+// 3. Channels (Message Passing)
+channel port_scanner;
+
+// 4. Threads (new threadName { ... })
+new network_worker {
+    show("[Worker Thread] Scanning port 443...");
+    port_scanner.give("Port 443 is OPEN (TLS v1.3)");
+    show("[Worker Thread] Scan report dispatched to channel.");
+}
+
+// Receive message from worker thread via channel
+var str worker_report = port_scanner.give();
+show("[Main Thread] Received report:", worker_report);
+
+// Wait for thread completion
+wait(network_worker);
+show("[Main Thread] Worker thread joined successfully!");

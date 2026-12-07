@@ -1,0 +1,31 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/types/type_checker.crx
+// Motto: Control, Lightness, Security
+
+#add "types.crx";
+#add "../ast/ast.crx";
+
+function typecheck_assignment(str target_type, str val_type, int line) {
+    if (target_type != val_type) {
+        if (target_type == "float" ~ val_type == "int") {
+            return 1;
+        }
+        show("TypeError: Cannot assign", val_type, "to", target_type, "at line", line);
+        return 0;
+    }
+    return 1;
+}
+
+function typecheck_binary_op(str op, str l_type, str r_type, int line) {
+    if (op == "+" ~ op == "-" ~ op == "*" ~ op == "/") {
+        if (l_type == "int" ~ r_type == "int") {
+            return 1;
+        }
+        if (l_type == "str" ~ op == "+") {
+            return 1;
+        }
+        show("TypeError: Invalid operand types for", op, "at line", line);
+        return 0;
+    }
+    return 1;
+}

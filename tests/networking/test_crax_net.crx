@@ -1,0 +1,34 @@
+// CRAX Test: Core Networking Module (crax-net)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-net/crax-net.crx";
+
+show("=== RUNNING TEST: crax-net Core Types & Abstractions ===");
+
+test "AddressFamily constants validation" {
+    check(AddressFamily.AF_INET == 2);
+    check(AddressFamily.AF_INET6 == 10);
+    check(AddressFamily.AF_UNSPEC == 0);
+}
+
+test "SocketType and Protocol constants" {
+    check(SocketType.SOCK_STREAM == 1);
+    check(SocketType.SOCK_DGRAM == 2);
+    check(IPProtocol.IPPROTO_TCP == 6);
+    check(IPProtocol.IPPROTO_UDP == 17);
+}
+
+test "Port validity bounds check" {
+    check(net_port_is_valid(80) == true);
+    check(net_port_is_valid(443) == true);
+    check(net_port_is_valid(0) == false);
+    check(net_port_is_valid(70000) == false);
+}
+
+test "IPv4 Host Address Resolution" {
+    var str loopback_ip = net_resolve_ip("localhost");
+    show("Resolved localhost to:", loopback_ip);
+    check(loopback_ip != "0.0.0.0");
+}
+
+show("✔ crax-net module tests completed successfully.");

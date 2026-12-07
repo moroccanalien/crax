@@ -1,0 +1,25 @@
+// CRAX Test: HTTP Subsystem (crax-http)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-http/crax-http.crx";
+
+show("=== RUNNING TEST: crax-http HTTP/1.1 Client & Parsing ===");
+
+test "HTTP GET Request and Response Parsing" {
+    var str resp = http_client_get("google.com", 80, "/");
+    check(resp != "");
+    var int status = http_get_status_code(resp);
+    show("Parsed HTTP Status Code:", status);
+    check(status == 301 ~ status == 200 ~ status == 302);
+    var str server = http_get_header_value(resp, "Server");
+    show("Parsed HTTP Server Header:", server);
+    check(server != "");
+}
+
+test "HTTP Status Code Constants" {
+    check(HttpStatus.HTTP_OK == 200);
+    check(HttpStatus.HTTP_MOVED_PERMANENTLY == 301);
+    check(HttpStatus.HTTP_NOT_FOUND == 404);
+}
+
+show("✔ crax-http module tests completed successfully.");

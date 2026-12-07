@@ -1,0 +1,32 @@
+// CRAX Networking Example: TCP Stream Client
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tcp/crax-tcp.crx";
+
+show("=======================================================");
+show("  CRAX TCP Stream Client (crax-tcp)                    ");
+show("=======================================================");
+
+var str host = "google.com";
+var int port = 80;
+
+show("Connecting to TCP server:", host, ":", port, "...");
+var int stream = tcp_connect_stream(host, port, 5000);
+
+if (stream < 0) {
+    show("ERROR: Failed to establish TCP connection!");
+    return 1;
+}
+
+show("TCP connection established on fd:", stream);
+var str req = "GET / HTTP/1.1\r\nHost: google.com\r\nUser-Agent: CRAX-TCP-Client/1.0\r\nConnection: close\r\n\r\n";
+var int sent = tcp_send_all(stream, req);
+show("Sent bytes to server:", sent);
+
+var str response = tcp_recv_data(stream, 2048);
+show("Received response payload:\n--- START PAYLOAD ---");
+show(response);
+show("--- END PAYLOAD ---");
+
+tcp_close_stream(stream);
+show("TCP Stream closed cleanly.");

@@ -1,0 +1,73 @@
+// CRAX Standard Library: crax-net
+// Module: standard_library/crax-net/crax-net.crx
+// Motto: Control, Lightness, Security
+
+stable AddressFamily {
+    AF_UNSPEC = 0,
+    AF_INET = 2,
+    AF_INET6 = 10
+};
+
+stable SocketType {
+    SOCK_STREAM = 1,
+    SOCK_DGRAM = 2,
+    SOCK_RAW = 3
+};
+
+stable IPProtocol {
+    IPPROTO_IP = 0,
+    IPPROTO_ICMP = 1,
+    IPPROTO_TCP = 6,
+    IPPROTO_UDP = 17,
+    IPPROTO_RAW = 255
+};
+
+stable NetworkError {
+    NET_OK = 0,
+    NET_ERR_CONNECT = 1,
+    NET_ERR_TIMEOUT = 2,
+    NET_ERR_RESOLVE = 3,
+    NET_ERR_SEND = 4,
+    NET_ERR_RECV = 5,
+    NET_ERR_BIND = 6,
+    NET_ERR_LISTEN = 7,
+    NET_ERR_CLOSED = 8,
+    NET_ERR_INVALID = 9
+};
+
+group SocketAddress {
+    str host;
+    int port;
+    int family;
+};
+
+group IPHeader {
+    int version;
+    int ihl;
+    int tos;
+    int total_len;
+    int id;
+    int ttl;
+    int protocol;
+    str src_ip;
+    str dst_ip;
+};
+
+function net_resolve_ip(str host) -> str {
+    return crax_pal_resolve_host(host);
+}
+
+function net_port_is_valid(int port) -> bool {
+    if (port > 0 && port <= 65535) {
+        return true;
+    }
+    return false;
+}
+
+function net_is_valid_ipv4(str ip) -> bool {
+    var str resolved = crax_pal_resolve_host(ip);
+    if (resolved != "0.0.0.0") {
+        return true;
+    }
+    return false;
+}

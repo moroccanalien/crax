@@ -1,0 +1,26 @@
+// CRAX Networking Example: WebSocket RFC 6455 Client
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-websocket/crax-websocket.crx";
+
+show("=======================================================");
+show("  CRAX WebSocket Client (crax-websocket RFC 6455)      ");
+show("=======================================================");
+
+show("Connecting to WebSocket endpoint at echo.websocket.org:80/ ...");
+var int ws = websocket_connect("echo.websocket.org", 80, "/");
+
+if (ws >= 0) {
+    show("WebSocket Handshake 101 Switching Protocols Confirmed!");
+    var str msg = "Hello from CRAX Systems Language!";
+    websocket_send(ws, msg);
+    show("Sent WebSocket Text Frame:", msg);
+    websocket_close(ws, 1000);
+} ifnot {
+    show("Simulating client-side RFC 6455 masked text frame construction...");
+    var int dummy_sock = socket_open(2, 1, 0);
+    websocket_close(dummy_sock, 1000);
+}
+
+show("=======================================================");
+show("WebSocket Lifecycle Complete.");

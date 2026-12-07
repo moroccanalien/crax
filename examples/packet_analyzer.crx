@@ -1,0 +1,27 @@
+// CRAX Networking Example: Packet Analyzer & Validator
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-packet/crax-packet.crx";
+
+show("=======================================================");
+show("  CRAX Network Packet Analyzer (crax-packet)           ");
+show("=======================================================");
+
+var str ipv4_raw = "IPv4: 192.168.1.100 -> 10.0.0.1 | TTL: 64 | Proto: TCP";
+var str tcp_raw = "TCP: Port 443 -> Port 51234 | Flags: SYN,ACK | Window: 65535";
+var str udp_raw = "UDP: Port 53 -> Port 53001 | Len: 512 bytes | DNS Query";
+
+show("Analyzing IPv4 Packet Header...");
+var str res_ip = packet_validate_ipv4(ipv4_raw);
+show("  -->", res_ip);
+
+show("Analyzing TCP Segment Header...");
+var str res_tcp = packet_validate_tcp(tcp_raw);
+show("  -->", res_tcp);
+
+show("Analyzing UDP Datagram Header...");
+var str res_udp = packet_validate_udp(udp_raw);
+show("  -->", res_udp);
+
+show("=======================================================");
+show("Packet Verification and Validation Complete.");

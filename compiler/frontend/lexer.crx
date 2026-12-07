@@ -1,0 +1,87 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/frontend/lexer.crx
+// Motto: Control, Lightness, Security
+
+#add "tokens.crx";
+
+group Lexer {
+    var str source;
+    var str filename;
+    var int pos;
+    var int line;
+    var int col;
+    var int src_len;
+
+    function init(str src, str file) {
+        source = src;
+        filename = file;
+        pos = 0;
+        line = 1;
+        col = 1;
+        src_len = sizeof(src);
+    }
+
+    function is_at_end() {
+        if (pos => src_len) {
+            return 1;
+        }
+        return 0;
+    }
+
+    function peek() {
+        if (pos => src_len) {
+            return ' ';
+        }
+        return source[pos];
+    }
+
+    function advance() {
+        var char c = source[pos];
+        zid ++ pos;
+        zid ++ col;
+        if (c == '\n') {
+            zid ++ line;
+            col = 1;
+        }
+        return c;
+    }
+
+    function match(char expected) {
+        if (pos => src_len) {
+            return 0;
+        }
+        if (source[pos] != expected) {
+            return 0;
+        }
+        zid ++ pos;
+        zid ++ col;
+        return 1;
+    }
+
+    function skip_whitespace() {
+        var int running = 1;
+        retry (running == 1) {
+            if (pos => src_len) {
+                running = 0;
+            } else {
+                var char c = source[pos];
+                if (c == ' ' ~ c == '\t' ~ c == '\r' ~ c == '\n') {
+                    advance();
+                } elif (c == '/' ~ pos + 1 < src_len) {
+                    if (source[pos + 1] == '/') {
+                        retry (pos < src_len) {
+                            var char sc = advance();
+                            if (sc == '\n') {
+                                exit retry;
+                            }
+                        }
+                    } else {
+                        running = 0;
+                    }
+                } else {
+                    running = 0;
+                }
+            }
+        }
+    }
+}

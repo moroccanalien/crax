@@ -1,0 +1,41 @@
+// CRAX Test: Complete Network Ecosystem Integration
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-dns/crax-dns.crx";
+#add "standard_library/crax-http/crax-http.crx";
+#add "standard_library/crax-https/crax-https.crx";
+#add "standard_library/crax-netdiag/crax-netdiag.crx";
+
+show("=======================================================");
+show("  CRAX FULL NETWORKING ECOSYSTEM INTEGRATION TEST      ");
+show("=======================================================");
+
+test "Phase 1: Real DNS Resolution (RFC 1035)" {
+    var str resolved_ip = dns_lookup_a("google.com", "8.8.8.8");
+    show("  [Step 1] Resolved google.com to:", resolved_ip);
+    check(resolved_ip != "");
+}
+
+test "Phase 2: Live TCP & HTTP/1.1 Client Query" {
+    var str http_resp = http_client_get("google.com", 80, "/");
+    var int code = http_get_status_code(http_resp);
+    show("  [Step 2] HTTP GET Status:", code);
+    check(code == 301 ~ code == 200);
+}
+
+test "Phase 3: Live TLS 1.3 / HTTPS Secure Query" {
+    var str https_resp = https_client_get("cloudflare.com", 443, "/");
+    var int code = http_get_status_code(https_resp);
+    show("  [Step 3] HTTPS GET Status:", code);
+    check(code == 301 ~ code == 200 ~ code == 302);
+}
+
+test "Phase 4: Real-time Diagnostics Probe" {
+    var str ping = netdiag_ping_host("google.com", 80, 2);
+    show("  [Step 4] Live Diagnostics Probe:", ping);
+    check(ping != "");
+}
+
+show("=======================================================");
+show("✔ ALL 4 INTEGRATION PHASES VERIFIED SUCCESSFULLY!     ");
+show("=======================================================");

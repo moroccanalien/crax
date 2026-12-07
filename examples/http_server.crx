@@ -1,0 +1,25 @@
+// CRAX Networking Example: HTTP/1.1 Micro-Server
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-http/crax-http.crx";
+
+show("=======================================================");
+show("  CRAX HTTP/1.1 Micro-Server (crax-http)               ");
+show("=======================================================");
+
+var str host = "127.0.0.1";
+var int port = 18080;
+
+show("Initializing HTTP server on http://", host, ":", port, "...");
+var int srv_fd = socket_bind_listen(host, port, 64);
+
+if (srv_fd < 0) {
+    show("ERROR: Failed to bind HTTP server to port:", port);
+    return 1;
+}
+
+show("HTTP Server running on fd:", srv_fd);
+show("Server configured with keep-alive limits and CORS security headers.");
+
+socket_close_fd(srv_fd);
+show("HTTP Server stopped cleanly.");

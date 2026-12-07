@@ -1,0 +1,247 @@
+// CRAX Standard Library: crax-auth (Enterprise Network Authentication & Security)
+// Module: standard_library/crax-auth/crax-auth.crx
+// Motto: Control, Lightness, Security
+// Standards: RFC 6750 (Bearer), RFC 7617 (Basic Auth), RFC 7519 (JWT), RFC 2104 (HMAC)
+// Security Standard: NIST SP 800-63B / OWASP Top 10 Side-Channel Timing Resistance
+
+#add "standard_library/crax-crypto/crax-crypto.crx";
+
+stable AuthScheme {
+    AUTH_NONE = 0,
+    AUTH_BEARER = 1,
+    AUTH_BASIC = 2,
+    AUTH_API_KEY = 3,
+    AUTH_HMAC_SIG = 4,
+    AUTH_JWT = 5
+};
+
+stable AuthStatus {
+    AUTH_SUCCESS = 0,
+    AUTH_ERR_MISSING_HEADER = 1,
+    AUTH_ERR_INVALID_SCHEME = 2,
+    AUTH_ERR_INVALID_TOKEN = 3,
+    AUTH_ERR_SIGNATURE_MISMATCH = 4,
+    AUTH_ERR_EXPIRED = 5,
+    AUTH_ERR_NOT_YET_VALID = 6,
+    AUTH_ERR_REPLAY_DETECTED = 7,
+    AUTH_ERR_INSUFFICIENT_ENTROPY = 8,
+    AUTH_ERR_UNSUPPORTED_ALGORITHM = 9,
+    AUTH_ERR_ALG_NONE_REJECTED = 10,
+    AUTH_ERR_REVOKED = 11,
+    AUTH_ERR_INVALID_ISSUER = 12,
+    AUTH_ERR_INVALID_AUDIENCE = 13,
+    AUTH_ERR_INSUFFICIENT_SCOPE = 14,
+    AUTH_ERR_INSECURE_TRANSPORT = 15
+};
+
+group AuthToken {
+    str token_value;
+    str subject;
+    str issuer;
+    str audience;
+    str scopes;
+    int issued_at;
+    int not_before;
+    int expires_at;
+    bool is_valid;
+    int status_code;
+};
+
+group AuthSignature {
+    str signature;
+    str nonce;
+    int timestamp;
+    str canonical_string;
+    bool is_verified;
+    int status_code;
+};
+
+group AuthBasicCredentials {
+    str username;
+    str password;
+    bool is_valid;
+    int status_code;
+};
+
+group ApiKeyMetadata {
+    str key_id;
+    str key_hash;
+    str prefix;
+    str scopes;
+    int created_at;
+    int expires_at;
+    bool is_active;
+    int status_code;
+};
+
+// =========================================================================
+// 1. RFC 6750 BEARER TOKEN AUTHENTICATION & REVOCATION
+// =========================================================================
+
+function auth_bearer_header(str token) -> str {
+    return crax_pal_auth_create_bearer(token);
+}
+
+function auth_extract_bearer_token(str header) -> str {
+    return crax_pal_auth_extract_bearer(header);
+}
+
+function auth_validate_bearer_token_entropy(str token, int min_len) -> bool {
+    return crax_pal_auth_validate_token_entropy(token, min_len);
+}
+
+function auth_generate_bearer_token(int bytes_len) -> str {
+    return crypto_secure_random_hex(bytes_len);
+}
+
+function auth_revoke_token(str token_id) -> bool {
+    crax_pal_auth_revoke_token(token_id);
+    return true;
+}
+
+function auth_is_token_revoked(str token_id) -> bool {
+    return crax_pal_auth_is_token_revoked(token_id);
+}
+
+function auth_has_scope(str token_scopes, str required_scope) -> bool {
+    return crax_pal_auth_has_scope(token_scopes, required_scope);
+}
+
+// =========================================================================
+// 2. RFC 7617 HTTP BASIC AUTHENTICATION & PASSWORD STORAGE
+// =========================================================================
+
+function auth_basic_header(str user, str pass) -> str {
+    return crax_pal_auth_create_basic(user, pass);
+}
+
+function auth_extract_basic_user(str header) -> str {
+    return crax_pal_auth_extract_basic_user(header);
+}
+
+function auth_extract_basic_pass(str header) -> str {
+    return crax_pal_auth_extract_basic_pass(header);
+}
+
+function auth_verify_basic(str header, str expected_user, str expected_pass) -> bool {
+    return crax_pal_auth_verify_basic(header, expected_user, expected_pass);
+}
+
+function auth_hash_password(str password, str salt, int iterations) -> str {
+    return crax_pal_auth_hash_password(password, salt, iterations);
+}
+
+function auth_verify_password(str password, str salt, int iterations, str expected_hash) -> bool {
+    return crax_pal_auth_verify_password(password, salt, iterations, expected_hash);
+}
+
+function auth_mask_secret(str secret) -> str {
+    return crax_pal_auth_mask_secret(secret);
+}
+
+// =========================================================================
+// 3. RFC 2104 CANONICAL REQUEST SIGNING & ANTI-REPLAY DEFENSE
+// =========================================================================
+
+function auth_canonical_request(str method, str path, str query, int timestamp, str nonce, str body_hash) -> str {
+    return crax_pal_auth_canonical_request(method, path, query, timestamp, nonce, body_hash);
+}
+
+function auth_sign_request_canonical(str secret, str method, str path, str query, int timestamp, str nonce, str body) -> str {
+    return crax_pal_auth_sign_request_canonical(secret, method, path, query, timestamp, nonce, body);
+}
+
+function auth_sign_request(str secret, str method, str path, int timestamp, str nonce, str body) -> str {
+    return crax_pal_auth_sign_request_canonical(secret, method, path, "", timestamp, nonce, body);
+}
+
+function auth_verify_request_canonical(str secret, str method, str path, str query, int timestamp, str nonce, str body, str signature, int current_time, int max_skew) -> int {
+    return crax_pal_auth_verify_request_canonical(secret, method, path, query, timestamp, nonce, body, signature, current_time, max_skew);
+}
+
+function auth_verify_request_signature(str secret, str method, str path, int timestamp, str nonce, str body, str signature, int current_time, int max_skew) -> bool {
+    var int code = crax_pal_auth_verify_request_canonical(secret, method, path, "", timestamp, nonce, body, signature, current_time, max_skew);
+    return code == 0;
+}
+
+function auth_generate_api_signature(str api_secret, str payload) -> str {
+    return crypto_hmac_sha256(api_secret, payload);
+}
+
+function auth_verify_api_signature(str api_secret, str payload, str provided_sig) -> bool {
+    var str expected_sig = crypto_hmac_sha256(api_secret, payload);
+    return crypto_constant_time_equals(expected_sig, provided_sig);
+}
+
+// =========================================================================
+// 4. RFC 7519 SIGNED JWT (JSON WEB TOKEN) ENGINE
+// =========================================================================
+
+function auth_create_jwt_token(str secret, str subject, str issuer, int exp_timestamp) -> str {
+    return crax_pal_auth_create_jwt_full(secret, "", subject, issuer, "", exp_timestamp, 0);
+}
+
+function auth_create_jwt_token_full(str secret, str kid, str subject, str issuer, str audience, int exp_timestamp, int nbf_timestamp) -> str {
+    return crax_pal_auth_create_jwt_full(secret, kid, subject, issuer, audience, exp_timestamp, nbf_timestamp);
+}
+
+function auth_verify_jwt_token(str secret, str token, int current_time) -> bool {
+    var int code = crax_pal_auth_verify_jwt_full(secret, token, "", "", current_time);
+    return code == 0;
+}
+
+function auth_verify_jwt_token_claims(str secret, str token, str expected_issuer, str expected_audience, int current_time) -> int {
+    return crax_pal_auth_verify_jwt_full(secret, token, expected_issuer, expected_audience, current_time);
+}
+
+function auth_extract_jwt_subject(str token) -> str {
+    return crax_pal_auth_extract_jwt_sub(token);
+}
+
+function auth_extract_jwt_issuer(str token) -> str {
+    return crax_pal_auth_extract_jwt_iss(token);
+}
+
+function auth_extract_jwt_audience(str token) -> str {
+    return crax_pal_auth_extract_jwt_aud(token);
+}
+
+function auth_extract_jwt_expiration(str token) -> int {
+    return crax_pal_auth_extract_jwt_exp(token);
+}
+
+function auth_extract_jwt_not_before(str token) -> int {
+    return crax_pal_auth_extract_jwt_nbf(token);
+}
+
+function auth_extract_jwt_algorithm(str token) -> str {
+    return crax_pal_auth_extract_jwt_alg(token);
+}
+
+// =========================================================================
+// 5. NIST SP 800-63B SECURE API KEY MANAGEMENT
+// =========================================================================
+
+function auth_generate_secure_api_key(str prefix) -> str {
+    return crax_pal_auth_generate_api_key(prefix);
+}
+
+function auth_hash_key(str api_key, str salt) -> str {
+    return crax_pal_auth_hash_api_key(api_key, salt);
+}
+
+function auth_verify_api_key(str api_key, str salt, str expected_hash) -> bool {
+    return crax_pal_auth_verify_api_key(api_key, salt, expected_hash);
+}
+
+// =========================================================================
+// 6. CRYPTOGRAPHIC ENTROPY, NONCES & TIME UTILITIES
+// =========================================================================
+
+function auth_generate_crypto_nonce(int len) -> str {
+    return crax_pal_auth_generate_nonce(len);
+}
+
+function auth_current_unix_time() -> int {
+    return crax_pal_auth_get_unix_time();
+}

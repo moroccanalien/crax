@@ -1,0 +1,9 @@
+// CRAX Standard Library: I/O Subsystem
+// Module: standard_library/io.crx
+// Motto: Control, Lightness, Security
+
+group SystemIO {
+    function print_msg(str message) {
+        show(message);
+    }
+}

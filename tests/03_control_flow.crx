@@ -1,0 +1,75 @@
+// CRAX Example 03: Control Flow (if, ifnot, retry, exit retry, skip retry)
+// Motto: Control, Lightness, Security
+
+show("=== CRAX 03 CONTROL FLOW ===");
+
+var int age = 21;
+
+// 1. Conditional Branches: if / ifnot
+if age => 18;
+{
+    show("Age check: Adult access granted.");
+}
+ifnot
+{
+    show("Age check: Minor access denied.");
+}
+
+// 2. Chained ifnot if
+var int score = 85;
+if score => 90;
+{
+    show("Grade: A");
+}
+ifnot if score => 80;
+{
+    show("Grade: B (Expected)");
+}
+ifnot
+{
+    show("Grade: C or below");
+}
+
+// 3. Retry loop (while loop in CRAX)
+var int i = 1;
+show("--- Basic Retry Loop ---");
+retry i <= 4;
+{
+    show("Iteration:", i);
+    zid i++;
+}
+
+// 4. Loop with skip retry (continue)
+var int num = 0;
+show("--- Retry Loop with Skip ---");
+retry num < 5;
+{
+    zid num++;
+    if num == 3;
+    {
+        show("Skipping iteration 3");
+        skip retry;
+    }
+    show("Processed number:", num);
+}
+
+// 5. Labeled Nested Retry Loops with labeled exit retry (break outer)
+show("--- Labeled Nested Retry Loops ---");
+var int r = 1;
+retry outer r <= 3;
+{
+    var int c = 1;
+    retry inner c <= 3;
+    {
+        show("Row:", r, "Col:", c);
+        if r == 2 && c == 2;
+        {
+            show("Breaking out of outer loop at (2, 2)!");
+            exit retry outer;
+        }
+        zid c++;
+    }
+    zid r++;
+}
+
+show("Control flow demo complete!");

@@ -1,0 +1,10 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/tools/repl.crx
+// Motto: Control, Lightness, Security
+
+function repl_print_banner() {
+    show("=======================================================");
+    show("  CRAX Native Interactive REPL (v1.0.0 - Self-Hosted)  ");
+    show("  Motto: Control, Lightness, Security                  ");
+    show("=======================================================");
+}

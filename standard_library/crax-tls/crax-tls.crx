@@ -1,0 +1,52 @@
+// CRAX Standard Library: crax-tls
+// Module: standard_library/crax-tls/crax-tls.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-crypto/crax-crypto.crx";
+
+group TlsSession {
+    int handle;
+    str hostname;
+    int port;
+    bool is_established;
+    bool is_verified;
+};
+
+function tls_session_connect(str host, int port, int timeout_ms) -> int {
+    return crax_pal_tls_connect(host, port, timeout_ms);
+}
+
+function tls_session_send(int handle, str data) -> int {
+    if (handle <= 0) {
+        return -1;
+    }
+    return crax_pal_tls_send(handle, data);
+}
+
+function tls_session_recv(int handle, int max_len) -> str {
+    if (handle <= 0) {
+        return "";
+    }
+    return crax_pal_tls_recv(handle, max_len);
+}
+
+function tls_session_close(int handle) -> int {
+    if (handle <= 0) {
+        return 0;
+    }
+    return crax_pal_tls_close(handle);
+}
+
+function tls_session_get_info(int handle) -> str {
+    if (handle <= 0) {
+        return "No Active TLS Handle";
+    }
+    return crax_pal_tls_get_cert_info(handle);
+}
+
+function tls_session_verify(int handle, str hostname) -> bool {
+    if (handle <= 0) {
+        return false;
+    }
+    return crax_pal_tls_verify_cert(handle, hostname);
+}

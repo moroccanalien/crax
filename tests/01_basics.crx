@@ -1,0 +1,64 @@
+// CRAX Example 01: Core Syntax, Variables, Types, Operators, and I/O
+// Motto: Control, Lightness, Security
+
+`
+This is a multi-line comment delimited with backticks,
+as specified in the CRAX Language Design Specification (Section 4.11).
+`
+
+// 1. Variables and Mutability
+var int mutable_age = 17;
+mutable_age = 18;
+
+var int immutable_id = 9001 immut;
+
+// 2. Fixed-Width Integer Types
+var int8 small_val = 127;
+var uint8 byte_val = 255;
+var int16 port_num = 8080;
+var int32 session_id = 100000;
+var int64 large_number = 9876543210;
+
+// 3. Floating-Point Types
+var float32 pi_float = 3.14159;
+var float64 precise_val = 2.718281828459;
+
+// 4. Strings, Booleans, Chars
+var str greeting = "Hello, CRAX Systems Language!";
+var char grade = 'A';
+var bool is_secure = true;
+
+// 5. Operators
+// Note: '~' is CRAX Logical OR
+var bool or_result = false ~ true;
+var bool and_result = true && true;
+var bool not_result = !false;
+
+var int a = 25;
+var int b = 10;
+var int add_res = a + b;
+var int sub_res = a - b;
+var int mul_res = a * b;
+var int div_res = a / b;
+var int mod_res = a % b;
+
+// 6. Increments with 'zid'
+var int counter = 100;
+zid counter++;
+show("Counter after zid ++:", counter);
+zid counter--;
+show("Counter after zid --:", counter);
+
+// 7. Type Casting using 'be'
+var int num_to_cast = 42;
+var float32 converted = num_to_cast be float32;
+
+// 8. Output
+show("=== CRAX 01 BASICS ===");
+show(greeting);
+show("Mutable Age:", mutable_age);
+show("Immutable ID:", immutable_id);
+show("Logical OR (~):", or_result);
+show("Arithmetic Mul:", mul_res, "Div:", div_res);
+show("Casted float:", converted);
+show("Grade:", grade);

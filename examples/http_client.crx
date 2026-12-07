@@ -1,0 +1,26 @@
+// CRAX Networking Example: HTTP/1.1 Client
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-http/crax-http.crx";
+
+show("=======================================================");
+show("  CRAX HTTP/1.1 Client (crax-http)                     ");
+show("=======================================================");
+
+var str target_host = "google.com";
+var int target_port = 80;
+
+show("Sending HTTP GET request to http://", target_host, ":", target_port, "/ ...");
+var str response = http_client_get(target_host, target_port, "/");
+
+var int status_code = http_get_status_code(response);
+var str server_hdr = http_get_header_value(response, "Server");
+var str location_hdr = http_get_header_value(response, "Location");
+
+show("Parsed Response Details:");
+show("  Status Code:", status_code);
+show("  Server     :", server_hdr);
+show("  Location   :", location_hdr);
+
+show("=======================================================");
+show("HTTP/1.1 Transaction Complete.");

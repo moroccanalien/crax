@@ -1,0 +1,24 @@
+// CRAX Test: TCP Subsystem (crax-tcp)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tcp/crax-tcp.crx";
+
+show("=== RUNNING TEST: crax-tcp Stream Client and Listener ===");
+
+test "TCP Listener Initialization" {
+    var int srv = tcp_create_listener("127.0.0.1", 19991, 5);
+    check(srv >= 0);
+    tcp_close_stream(srv);
+}
+
+test "TCP Stream Connect to Live Server" {
+    var int client = tcp_connect_stream("google.com", 80, 4000);
+    check(client >= 0);
+    var int sent = tcp_send_all(client, "HEAD / HTTP/1.1\r\nHost: google.com\r\nConnection: close\r\n\r\n");
+    check(sent > 0);
+    var str resp = tcp_recv_data(client, 1024);
+    check(resp != "");
+    tcp_close_stream(client);
+}
+
+show("✔ crax-tcp module tests completed successfully.");

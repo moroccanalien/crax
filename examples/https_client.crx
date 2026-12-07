@@ -1,0 +1,24 @@
+// CRAX Networking Example: Secure HTTPS Client (TLS 1.3)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-https/crax-https.crx";
+
+show("=======================================================");
+show("  CRAX Secure HTTPS Client (crax-https / TLS 1.3)      ");
+show("=======================================================");
+
+var str target_host = "cloudflare.com";
+var int target_port = 443;
+
+show("Connecting via TLS 1.3 to https://", target_host, ":", target_port, "/ ...");
+var str response = https_client_get(target_host, target_port, "/");
+
+var int status_code = http_get_status_code(response);
+var str server_hdr = http_get_header_value(response, "Server");
+
+show("Secure HTTPS Response Received:");
+show("  Status Code:", status_code);
+show("  Server     :", server_hdr);
+
+show("=======================================================");
+show("HTTPS/TLS Transaction Verified and Complete.");

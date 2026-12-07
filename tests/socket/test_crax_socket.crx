@@ -1,0 +1,31 @@
+// CRAX Test: Socket Subsystem (crax-socket)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-socket/crax-socket.crx";
+
+show("=== RUNNING TEST: crax-socket Lifecycle & Options ===");
+
+test "Socket Creation and Resource Cleanup" {
+    var int sock = socket_open(2, 1, 0);
+    check(sock >= 0);
+    socket_set_opt_reuseaddr(sock, 1);
+    socket_set_opt_timeout(sock, 1000);
+    var int close_res = socket_close_fd(sock);
+    check(close_res == 0);
+}
+
+test "Socket Non-blocking Configuration" {
+    var int sock2 = socket_open(2, 1, 0);
+    check(sock2 >= 0);
+    var int nb_res = socket_set_opt_nonblocking(sock2, 1);
+    check(nb_res >= 0);
+    socket_close_fd(sock2);
+}
+
+test "Socket Binding to Loopback" {
+    var int listen_sock = socket_bind_listen("127.0.0.1", 18881, 10);
+    check(listen_sock >= 0);
+    socket_close_fd(listen_sock);
+}
+
+show("✔ crax-socket module tests completed successfully.");

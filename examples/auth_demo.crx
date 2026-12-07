@@ -1,0 +1,101 @@
+// CRAX Networking & Security Example: Comprehensive Authentication & Token Verification
+// Motto: Control, Lightness, Security
+// Standards: RFC 6750 (Bearer), RFC 7617 (Basic), RFC 7519 (JWT), RFC 2104 (HMAC), NIST SP 800-63B
+
+#add "standard_library/crax-auth/crax-auth.crx";
+
+show("=================================================================");
+show("     CRAX ENTERPRISE AUTHENTICATION & SECURITY DEMONSTRATION     ");
+show("     Target: Linux x86_64 | Zero Runtime Architecture            ");
+show("=================================================================");
+
+// -----------------------------------------------------------------
+// 1. RFC 6750 Bearer Token Management
+// -----------------------------------------------------------------
+show("\n[Step 1/5] RFC 6750 Bearer Token Header Construction & Parsing:");
+var str sample_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.token_payload_99812";
+var str bearer_header = auth_bearer_header(sample_token);
+show("  -> Generated Header:", bearer_header);
+
+var str parsed_token = auth_extract_bearer_token(bearer_header);
+show("  -> Parsed Token    :", parsed_token);
+var bool token_entropy_ok = auth_validate_bearer_token(parsed_token, 16);
+show("  -> Entropy & Base64 Character Set Valid:", token_entropy_ok);
+
+// -----------------------------------------------------------------
+// 2. RFC 7617 HTTP Basic Authentication
+// -----------------------------------------------------------------
+show("\n[Step 2/5] RFC 7617 HTTP Basic Authentication:");
+var str user = "api_gateway_admin";
+var str pass = "V3ry_S3cur3_P@ssw0rd!#";
+var str basic_header = auth_basic_header(user, pass);
+show("  -> Basic Header    :", basic_header);
+
+var str extracted_user = auth_extract_basic_user(basic_header);
+var str extracted_pass = auth_extract_basic_pass(basic_header);
+show("  -> Extracted User  :", extracted_user);
+show("  -> Constant-Time Credential Match (Valid)  :", auth_verify_basic(basic_header, user, pass));
+show("  -> Constant-Time Credential Match (Invalid):", auth_verify_basic(basic_header, user, "IncorrectPass"));
+
+// -----------------------------------------------------------------
+// 3. RFC 2104 HMAC-SHA256 Request Signing & Replay Attack Defense
+// -----------------------------------------------------------------
+show("\n[Step 3/5] RFC 2104 Canonical Request Signing & Replay Mitigation:");
+var str signing_secret = "sec_key_prod_8829104fa21";
+var str http_method = "POST";
+var str http_path = "/v1/cloud/instances/deploy";
+var int req_time = auth_current_unix_time();
+var str nonce = auth_generate_crypto_nonce(16);
+var str req_body = "{\"instance_type\": \"c5.xlarge\", \"region\": \"us-east-1\", \"nodes\": 4}";
+
+var str request_signature = auth_sign_request(signing_secret, http_method, http_path, req_time, nonce, req_body);
+show("  -> Request Method  :", http_method);
+show("  -> Request Path    :", http_path);
+show("  -> Nonce (CSPRNG)  :", nonce);
+show("  -> HMAC-SHA256 Sig :", request_signature);
+
+var bool sig_valid = auth_verify_request_signature(signing_secret, http_method, http_path, req_time, nonce, req_body, request_signature, req_time, 300);
+show("  -> Signature Verification (Original Payload):", sig_valid);
+
+var str tampered_body = "{\"instance_type\": \"c5.xlarge\", \"region\": \"us-east-1\", \"nodes\": 100}";
+var bool tampered_valid = auth_verify_request_signature(signing_secret, http_method, http_path, req_time, nonce, tampered_body, request_signature, req_time, 300);
+show("  -> Signature Verification (Tampered Body)   :", tampered_valid);
+
+// -----------------------------------------------------------------
+// 4. RFC 7519 Compact Signed JWT Token Engine
+// -----------------------------------------------------------------
+show("\n[Step 4/5] RFC 7519 Compact Signed JWT Engine:");
+var str jwt_key = "jwt_signing_hmac_master_secret_2026";
+var str subject_uid = "usr_acme_83921";
+var str token_issuer = "auth.crax.org";
+var int current_time = auth_current_unix_time();
+var int expiration_time = current_time + 7200; // 2 hours
+
+var str jwt_token = auth_create_jwt_token(jwt_key, subject_uid, token_issuer, expiration_time);
+show("  -> Generated JWT Token:", jwt_token);
+
+var bool jwt_verified = auth_verify_jwt_token(jwt_key, jwt_token, current_time);
+show("  -> JWT Verified (Active Key & Current Timestamp):", jwt_verified);
+
+var str jwt_sub = auth_extract_jwt_subject(jwt_token);
+var int jwt_exp = auth_extract_jwt_expiration(jwt_token);
+show("  -> Extracted Subject (sub) claim:", jwt_sub);
+show("  -> Extracted Expiration (exp)   :", jwt_exp);
+
+// -----------------------------------------------------------------
+// 5. NIST SP 800-63B Secure API Key Provisioning & Hashing
+// -----------------------------------------------------------------
+show("\n[Step 5/5] NIST SP 800-63B API Key Provisioning & Salted Hash Storage:");
+var str db_salt = "CRAX_SYSTEM_SECURE_PEPPER_SALT_v1";
+var str client_api_key = auth_generate_secure_api_key("crax_live");
+show("  -> Provisioned API Key :", client_api_key);
+
+var str key_hash = auth_hash_key(client_api_key, db_salt);
+show("  -> Salted Key Hash (DB):", key_hash);
+
+var bool key_auth_ok = auth_verify_api_key(client_api_key, db_salt, key_hash);
+show("  -> Key Authentication Success (Constant-Time):", key_auth_ok);
+
+show("\n=================================================================");
+show("✔ ALL AUTHENTICATION & SECURITY TECHNOLOGIES VERIFIED CLEANLY!");
+show("=================================================================");

@@ -1,0 +1,23 @@
+// CRAX Networking Example: UDP Datagram Receiver
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-udp/crax-udp.crx";
+
+show("=======================================================");
+show("  CRAX UDP Datagram Server (crax-udp)                  ");
+show("=======================================================");
+
+var str bind_host = "127.0.0.1";
+var int bind_port = 19999;
+
+var int server_sock = udp_bind_socket(bind_host, bind_port);
+if (server_sock < 0) {
+    show("ERROR: Failed to bind UDP socket on port:", bind_port);
+    return 1;
+}
+
+show("UDP Server bound to:", bind_host, ":", bind_port, "on fd:", server_sock);
+show("Server ready to receive incoming datagrams.");
+
+udp_close_socket(server_sock);
+show("UDP Server closed.");

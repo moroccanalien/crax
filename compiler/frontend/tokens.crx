@@ -1,0 +1,94 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/frontend/tokens.crx
+// Motto: Control, Lightness, Security
+
+stable TokenType {
+    TOK_EOF = 0,
+    TOK_VAR = 1,
+    TOK_IMMUT = 2,
+    TOK_FUNCTION = 3,
+    TOK_GROUP = 4,
+    TOK_GROUPALL = 5,
+    TOK_STABLE = 6,
+    TOK_NEED = 7,
+    TOK_ALLOW = 8,
+    TOK_IF = 9,
+    TOK_ELSE = 10,
+    TOK_ELIF = 11,
+    TOK_RETRY = 12,
+    TOK_EXIT = 13,
+    TOK_SKIP = 14,
+    TOK_RETURN = 15,
+    TOK_SHOW = 16,
+    TOK_ENTER = 17,
+    TOK_ZID = 18,
+    TOK_MAYBE = 19,
+    TOK_SOLVE = 20,
+    TOK_THROW = 21,
+    TOK_CHECKE = 22,
+    TOK_COMPARE = 23,
+    TOK_CHECKERROR = 24,
+    TOK_TEST = 25,
+    TOK_PTR = 26,
+    TOK_VALUE = 27,
+    TOK_UNSAFE = 28,
+    TOK_ASM = 29,
+    TOK_MEMORY = 30,
+    TOK_ALIGN = 31,
+    TOK_REGION = 32,
+    TOK_BE = 33,
+    TOK_CHANNEL = 34,
+    TOK_LOCK = 35,
+    TOK_READLOCK = 36,
+    TOK_WRITELOCK = 37,
+    TOK_UNLOCK = 38,
+    TOK_NEW = 39,
+    TOK_WAIT = 40,
+    TOK_TYPE_INT = 41,
+    TOK_TYPE_FLOAT = 42,
+    TOK_TYPE_STR = 43,
+    TOK_TYPE_CHAR = 44,
+    TOK_TYPE_BOOL = 45,
+    TOK_TYPE_VOID = 46,
+    TOK_IDENT = 50,
+    TOK_INT_LIT = 51,
+    TOK_FLOAT_LIT = 52,
+    TOK_STR_LIT = 53,
+    TOK_CHAR_LIT = 54,
+    TOK_BOOL_LIT = 55,
+    TOK_PLUS = 60,
+    TOK_MINUS = 61,
+    TOK_STAR = 62,
+    TOK_SLASH = 63,
+    TOK_PERCENT = 64,
+    TOK_TILDE = 65,     // ~ Logical OR
+    TOK_EQEQ = 66,
+    TOK_NEQ = 67,
+    TOK_GTEQ = 68,     // => Greater Than or Equal
+    TOK_LTEQ = 69,
+    TOK_GT = 70,
+    TOK_LT = 71,
+    TOK_ASSIGN = 72,
+    TOK_INC = 73,      // ++
+    TOK_DEC = 74,      // --
+    TOK_AND = 75,      // &&
+    TOK_NOT = 76,      // !
+    TOK_LPAREN = 80,
+    TOK_RPAREN = 81,
+    TOK_LBRACE = 82,
+    TOK_RBRACE = 83,
+    TOK_LBRACKET = 84,
+    TOK_RBRACKET = 85,
+    TOK_SEMI = 86,
+    TOK_COLON = 87,
+    TOK_COMMA = 88,
+    TOK_DOT = 89,
+    TOK_HASH = 90
+}
+
+group Token {
+    var int type;
+    var str lexeme;
+    var int line;
+    var int col;
+}

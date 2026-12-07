@@ -1,0 +1,22 @@
+// CRAX Test: UDP Subsystem (crax-udp)
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-udp/crax-udp.crx";
+
+show("=== RUNNING TEST: crax-udp Datagram Communication ===");
+
+test "UDP Socket Creation and Binding" {
+    var int udp_sock = udp_bind_socket("127.0.0.1", 17771);
+    check(udp_sock >= 0);
+    udp_close_socket(udp_sock);
+}
+
+test "UDP Datagram Transmission" {
+    var int client = udp_create_socket();
+    check(client >= 0);
+    var int bytes_sent = udp_send_datagram(client, "CRAX_UDP_PING", "127.0.0.1", 17771);
+    check(bytes_sent > 0);
+    udp_close_socket(client);
+}
+
+show("✔ crax-udp module tests completed successfully.");

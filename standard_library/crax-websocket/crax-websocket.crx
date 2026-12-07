@@ -1,0 +1,54 @@
+// CRAX Standard Library: crax-websocket (RFC 6455)
+// Module: standard_library/crax-websocket/crax-websocket.crx
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tcp/crax-tcp.crx";
+
+stable WebSocketOpcode {
+    WS_OP_CONTINUATION = 0,
+    WS_OP_TEXT = 1,
+    WS_OP_BINARY = 2,
+    WS_OP_CLOSE = 8,
+    WS_OP_PING = 9,
+    WS_OP_PONG = 10
+};
+
+group WebSocketConnection {
+    int socket_fd;
+    str host;
+    int port;
+    str path;
+    bool is_connected;
+};
+
+function websocket_connect(str host, int port, str path) -> int {
+    return crax_pal_ws_connect(host, port, path, 5000);
+}
+
+function websocket_send(int ws_fd, str message) -> int {
+    if (ws_fd < 0) {
+        return -1;
+    }
+    return crax_pal_ws_send_text(ws_fd, message);
+}
+
+function websocket_recv(int ws_fd) -> str {
+    if (ws_fd < 0) {
+        return "";
+    }
+    return crax_pal_ws_recv_frame(ws_fd);
+}
+
+function websocket_ping(int ws_fd) -> int {
+    if (ws_fd < 0) {
+        return -1;
+    }
+    return crax_pal_ws_send_ping(ws_fd);
+}
+
+function websocket_close(int ws_fd, int code) -> int {
+    if (ws_fd < 0) {
+        return 0;
+    }
+    return crax_pal_ws_close(ws_fd, code);
+}

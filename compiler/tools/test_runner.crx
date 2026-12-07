@@ -1,0 +1,9 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/tools/test_runner.crx
+// Motto: Control, Lightness, Security
+
+function testrunner_print_summary(int passed, int failed) {
+    show("-------------------------------------------------------");
+    show("Test Summary:", passed, "passed,", failed, "failed");
+    show("-------------------------------------------------------");
+}

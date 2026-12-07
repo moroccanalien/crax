@@ -1,0 +1,31 @@
+// CRAX Networking Example: TCP Listener & Server
+// Motto: Control, Lightness, Security
+
+#add "standard_library/crax-tcp/crax-tcp.crx";
+
+show("=======================================================");
+show("  CRAX TCP Server Listener (crax-tcp)                  ");
+show("=======================================================");
+
+var str bind_addr = "127.0.0.1";
+var int bind_port = 18088;
+
+show("Binding TCP listener to:", bind_addr, ":", bind_port, "...");
+var int server = tcp_create_listener(bind_addr, bind_port, 128);
+
+if (server < 0) {
+    show("ERROR: Failed to bind TCP listener on port:", bind_port);
+    return 1;
+}
+
+show("TCP Server listening on fd:", server, "| Ready for client streams.");
+show("Simulating client probe connection...");
+
+var int probe_client = tcp_connect_stream(bind_addr, bind_port, 2000);
+if (probe_client >= 0) {
+    show("Probe client connected successfully on fd:", probe_client);
+    tcp_close_stream(probe_client);
+}
+
+tcp_close_stream(server);
+show("TCP Server shutdown cleanly.");

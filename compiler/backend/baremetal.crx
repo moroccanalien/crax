@@ -1,0 +1,7 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/backend/baremetal.crx
+// Motto: Control, Lightness, Security
+
+function baremetal_emit_kernel_info(str out_dir) {
+    show("Generating freestanding 64-bit kernel at:", out_dir);
+}

@@ -1,0 +1,36 @@
+// CRAX Example 06: Pointers, Allocations, and Memory Management
+// Motto: Control, Lightness, Security
+
+show("=== CRAX 06 POINTERS & MEMORY ===");
+
+// 1. Stack pointer & dereference
+var int secret_key = 1337;
+ptr int key_ptr = &secret_key;
+
+show("Original secret_key:", secret_key);
+show("Dereferenced pointer (value key_ptr):", value key_ptr);
+
+// Modifying variable through pointer
+value key_ptr = 9999;
+show("secret_key after pointer update:", secret_key);
+
+// 2. Dynamic Memory Allocation: malloc, challoc, free
+show("--- Heap Multi-Allocation ---");
+ptr int heap_buf = malloc(64);
+show("Allocated 64 bytes at address:", heap_buf);
+
+// Reallocate using challoc (CRAX replacement for realloc)
+heap_buf = challoc(heap_buf, 128);
+show("Reallocated to 128 bytes with challoc at address:", heap_buf);
+
+// 3. Unsafe block for low-level memory operations
+unsafe {
+    show("Inside unsafe block: low-level memory manipulation authorized.");
+    // Secure wipe memory
+    wipe(heap_buf);
+    show("Securely wiped memory buffer (dead-store resistant).");
+}
+
+// Free memory
+free(heap_buf);
+show("Heap buffer freed cleanly.");

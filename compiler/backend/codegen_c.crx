@@ -1,0 +1,15 @@
+// CRAX Compiler v1.0.0 (Written in Pure CRAX)
+// Module: compiler/backend/codegen_c.crx
+// Motto: Control, Lightness, Security
+
+function codegen_print_c_preamble() {
+    show("/* Emitted by Self-Hosted CRAX Compiler */");
+    show("#define _GNU_SOURCE");
+    show("#include <stdio.h>");
+    show("#include <stdlib.h>");
+    show("#include <stdint.h>");
+    show("#include <stdbool.h>");
+    show("#include <stdatomic.h>");
+    show("#include <string.h>");
+    show("#include <pthread.h>");
+}
